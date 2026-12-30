@@ -808,6 +808,26 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
   .np-buttons .icon-btn{width:42px;height:42px}
 }
 
+/* 播放页音源弹层：全部音源列表与筛选 */
+.play-setup-modal{max-height:88vh}
+.play-setup-body{overflow-y:auto;min-height:0;flex:1;padding-right:2px}
+.play-source-catalog{margin-top:10px}
+.play-source-filter{width:100%;height:40px;border-radius:13px;border:1px solid rgba(var(--line-rgb),.22);background:rgba(255,255,255,.04);color:var(--text);padding:0 12px;font-size:12.5px;outline:none;margin-bottom:11px}
+.play-source-filter:focus{border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.04)}
+.play-source-filter::placeholder{color:var(--muted);font-size:11.5px}
+.play-source-group{margin-bottom:15px}
+.play-source-group-title{display:flex;align-items:center;justify-content:space-between;padding:2px 3px 7px;color:var(--muted);font-size:11px;letter-spacing:.06em}
+.play-source-group-title small{font-size:10.5px;color:var(--muted)}
+.play-source-group .play-opt{padding:9px 12px;gap:8px}
+.play-source-group .play-opt .po-name{font-size:12.5px}
+.play-source-group .play-opt .po-sub{font-size:10px}
+.play-source-group .play-opt .po-main{gap:8px}
+.play-source-empty{padding:16px 10px;text-align:center;color:var(--muted);font-size:12px}
+@media (max-width:899px){
+  .play-setup-modal{max-height:92vh;padding-left:15px;padding-right:15px}
+  .play-quality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -833,7 +853,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
         <div class="val" id="sideCacheVal">0 MB</div>
         <small>临时缓存 · 可随时清理<br>喜欢、歌单与离线歌曲不会丢<br><span class="side-safe">无广告 · 不存储音频 · 仅供个人学习</span></small>
       </div>
-      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.6</span></div>
+      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.8</span></div>
     </div>
   </aside>
 
@@ -1237,7 +1257,7 @@ try { if (typeof installAdGuard === 'function') installAdGuard(); } catch (e) {}
    数据都保存在浏览器 / 本机 IndexedDB；不依赖任何自有后端。
    ============================================================ */
 
-const APP = { name: '拾音', en: 'SHIYIN', version: '1.6.0', dbName: 'shiyin-music-db', dbVer: 1 };
+const APP = { name: '拾音', en: 'SHIYIN', version: '1.8.0', dbName: 'shiyin-music-db', dbVer: 1 };
 const STORE_KEY = { offline: 'uid', likes: 'uid', history: 'uid', playlists: 'id', plugins: 'id', cache: 'key' };
 const STORES = Object.keys(STORE_KEY);
 const LS_SETTINGS = 'shiyin_settings_v1';
@@ -1274,6 +1294,7 @@ const state = {
   heartQueue: [], heartSeeds: [], heartLoading: false, heartPendingPlay: false, heartAutoStarted: false, heartEpoch: 0,
   homeTrending: [], homeLoading: true, homeLoaded: false,
   memCache: new Map(), resolved: new Map(), lyricMem: new Map(),
+  sourceFailures: new Map(), playSourceBusy: null,
   currentLyric: null, lyricTrackUid: '', lyricLoading: false,
   downloadBusy: new Set(),
   playlistModalId: '', playlistReturnTab: 'playlists',
@@ -2732,6 +2753,131 @@ async function crossSourceCandidates(track) {
   });
   return merged.slice(0, 5);
 }
+function markSourceFailure(track, source, err) {
+  if (!track || !track.uid || !source) return;
+  const key = track.uid + '|' + source;
+  state.sourceFailures.set(key, (err && err.message) || '不可用');
+  if (state.sourceFailures.size > 400) state.sourceFailures.clear();
+}
+function clearSourceFailure(track, source) {
+  if (!track || !track.uid || !source) return;
+  state.sourceFailures.delete(track.uid + '|' + source);
+}
+function pickBestTrackCandidate(items, track) {
+  const wt = baseNorm(track && track.title || '');
+  const wa = baseNorm(firstArtist(track && track.artist || ''));
+  let best = null, bestScore = -1;
+  (items || []).forEach(it => {
+    if (!it || !it.title) return;
+    const nt = baseNorm(it.title);
+    if (!nt) return;
+    let score = 0;
+    if (wt && nt === wt) score += 10;
+    else if (wt.length >= 2 && nt.indexOf(wt) >= 0) score += 6;
+    else if (nt.length >= 2 && wt.indexOf(nt) >= 0) score += 5;
+    else return;
+    const na = baseNorm(firstArtist(it.artist || '') || it.artist || '');
+    if (wa && na) {
+      if (na === wa) score += 6;
+      else if (na.indexOf(wa) >= 0 || wa.indexOf(na) >= 0) score += 3;
+      else score -= 2;
+    }
+    if (it.duration && track.duration) {
+      const d = Math.abs(Number(it.duration) - Number(track.duration));
+      if (d <= 4) score += 2;
+      else if (d > 28) score -= 1;
+    }
+    if (score > bestScore) { bestScore = score; best = it; }
+  });
+  return bestScore >= 8 ? best : null;
+}
+async function searchSourceForTrack(sourceId, track) {
+  if (!sourceId || !track || !track.title) throw mkErr('缺少歌曲信息', 'EMPTY');
+  const title0 = cleanText(track.title || '');
+  const artist0 = cleanText(firstArtist(track.artist || '') || track.artist || '');
+  const stripTitle0 = title0.replace(/[（(【\[].*?[)）】\]]/g, '').replace(/\s*[-–—]\s*(live|remix|伴奏|cover|现场版?|正式版?).*$/i, '').trim();
+  const baseQueries = [];
+  const pushBase = (q) => { q = String(q || '').trim(); if (q && baseQueries.indexOf(q) < 0) baseQueries.push(q); };
+  if (title0) pushBase(title0 + (artist0 ? ' ' + artist0 : ''));
+  if (stripTitle0 && stripTitle0 !== title0) pushBase(stripTitle0 + (artist0 ? ' ' + artist0 : ''));
+  if (title0) pushBase(title0);
+  // 网易云直连：按歌名+歌手搜网易云，拿到 songId 后生成 Meting 直连 offer
+  if (sourceId === 'meting') {
+    if (!netOnline()) throw mkErr('当前离线，无法搜索网易云', 'OFFLINE');
+    const bases = ['https://api.7boe.top', 'https://neteasecloudmusicapi.vercel.app'];
+    let firstErr = null;
+    for (const q of baseQueries.slice(0, 2)) {
+      for (const base of bases) {
+        try {
+          const url = base + '/search?keywords=' + encodeURIComponent(q) + '&limit=10';
+          const res = await fetchWithTimeout(url, { method: 'GET', credentials: 'omit' }, 9000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const songs = (data && data.result && data.result.songs) || [];
+          const items = songs.map(s => {
+            const id = String((s && s.id) || '');
+            const artists = (s && (s.artists || s.ar)) || [];
+            const album = (s && s.album) || {};
+            return {
+              source: 'meting', id: id,
+              title: cleanText(s.name || s.title || ''),
+              artist: cleanText(artists.map(a => (a && a.name) || '').filter(Boolean).join(' / ')) || '未知歌手',
+              album: cleanText(album.name || ''),
+              artwork: String(album.picUrl || ''),
+              duration: toSec(s.duration || s.dt || 0),
+              raw: { metingUrl: 'https://api.injahow.cn/meting/?server=netease&type=url&id=' + id, lrcUrl: 'https://api.injahow.cn/meting/?server=netease&type=lrc&id=' + id }
+            };
+          });
+          const best = pickBestTrackCandidate(items, track);
+          if (best) {
+            const offer = offerOfItem(best);
+            if (!track.offers) track.offers = [];
+            if (!track.offers.some(x => x.source === 'meting' && x.id === offer.id)) track.offers.push(offer);
+            if (!track.artwork && offer.artwork) track.artwork = offer.artwork;
+            if (!track.duration && offer.duration) track.duration = offer.duration;
+            clearSourceFailure(track, 'meting');
+            return offer;
+          }
+        } catch (e) { firstErr = e; }
+      }
+    }
+    if (firstErr) throw mkErr('网易云暂时搜不了：' + ((firstErr && firstErr.message) || '网络错误'), 'SEARCH');
+    throw mkErr('「网易云直连」没搜到这首歌', 'NOTFOUND');
+  }
+  const plugin = state.plugins.get(sourceId) || state.plugins.get('imp_' + sourceId);
+  if (!plugin) throw mkErr('音源未加载：' + sourceId, 'NO_PLUGIN');
+  if (!isPluginEnabled(plugin)) throw mkErr('音源已停用：' + (plugin.name || sourceId), 'DISABLED');
+  if (typeof plugin.search !== 'function') throw mkErr('该音源不支持搜索', 'NO_SEARCH');
+  const title = cleanText(track.title || '');
+  const artist = cleanText(firstArtist(track.artist || '') || track.artist || '');
+  const queries = [];
+  const pushQ = (q) => { q = String(q || '').trim(); if (q && queries.indexOf(q) < 0) queries.push(q); };
+  if (title) pushQ(title + (artist ? ' ' + artist : ''));
+  if (title) pushQ(title);
+  const stripped = title.replace(/[（(【\[].*?[)）】\]]/g, '').replace(/\s*[-–—]\s*(live|remix|伴奏|cover|现场版?|正式版?).*$/i, '').trim();
+  if (stripped && stripped !== title) pushQ(stripped + (artist ? ' ' + artist : ''));
+  const started = Date.now();
+  let firstErr = null;
+  for (const q of queries.slice(0, 2)) {
+    const used = Date.now() - started;
+    if (used > 12500) break;
+    const r = await searchOnePlugin(plugin, q, 1, 15, Math.max(3000, 13000 - used));
+    if (r.error) { if (!firstErr) firstErr = mkErr(r.error, 'SEARCH'); continue; }
+    const best = pickBestTrackCandidate(r.items || [], track);
+    if (best) {
+      const offer = offerOfItem(best);
+      if (!track.offers) track.offers = [];
+      if (!track.offers.some(x => x.source === offer.source && x.id === offer.id)) track.offers.push(offer);
+      if (!track.artwork && offer.artwork) track.artwork = offer.artwork;
+      if (!track.duration && offer.duration) track.duration = offer.duration;
+      clearSourceFailure(track, sourceId);
+      return offer;
+    }
+  }
+  if (firstErr) throw firstErr;
+  throw mkErr('「' + sourceName(sourceId) + '」没搜到这首歌', 'NOTFOUND');
+}
+
 async function resolveTrack(track, opts) {
   opts = opts || {};
   if (!track) throw mkErr('没有歌曲', 'EMPTY');
@@ -2749,6 +2895,17 @@ async function resolveTrack(track, opts) {
     if (hit && Date.now() - hit.at < 8 * 60 * 1000) return hit.result;
   }
   let offers = (track.offers && track.offers.length ? track.offers.slice() : [offerOfItem(track)]);
+  const prefSource = (state.settings && state.settings.playSource && state.settings.playSource !== 'auto') ? state.settings.playSource : '';
+  // 手选了别的音源：先按歌名+歌手去该音源搜这首歌，补进候选再优先播放
+  if (prefSource && !offers.some(o => o.source === prefSource)) {
+    try {
+      const prefOffer = await searchSourceForTrack(prefSource, track);
+      if (prefOffer) { offers.unshift(prefOffer); clearSourceFailure(track, prefSource); }
+    } catch (e) {
+      markSourceFailure(track, prefSource, e);
+      console.warn('[拾音] 手选音源搜索失败：' + prefSource + ' → ' + (e && e.message || e));
+    }
+  }
   offers = sortOffers(offers, wantQuality, true);
   const tried = new Set();
   const excludeKeys = opts.exclude || new Set();
@@ -2762,11 +2919,13 @@ async function resolveTrack(track, opts) {
       if (r && r.url) {
         r.source = offer.source;
         r.offerKey = k;
+        clearSourceFailure(track, offer.source);
         state.resolved.set(cacheKey, { at: Date.now(), result: r });
         return r;
       }
     } catch (e) {
       lastErr = e;
+      markSourceFailure(track, offer.source, e);
       console.warn('[拾音] 音源解析失败：' + offer.source + ' ' + offer.id + ' → ' + (e && e.message || e));
     }
     return null;
@@ -3258,6 +3417,10 @@ async function playTrack(track, list, index, opts) {
     return;
   }
   if (token !== state.playToken) return;
+  const prefSrc = (state.settings && state.settings.playSource && state.settings.playSource !== 'auto') ? state.settings.playSource : '';
+  if (prefSrc && resolved && resolved.source && resolved.source !== prefSrc && resolved.source !== 'offline' && resolved.source !== 'local') {
+    toast('所选音源「' + sourceName(prefSrc) + '」没找到或播不了，已自动换用「' + sourceName(resolved.source) + '」', 3600);
+  }
   await applyResolvedAndPlay(track, resolved, token);
   // 预取下一首地址（安静地，失败不影响）
   if (token === state.playToken && state.queue.length > 1 && qi + 1 < state.queue.length) {
@@ -4551,19 +4714,44 @@ function resetAppearance() {
 }
 
 /* ---------- 播放页音源与音质设置 ---------- */
-function usablePlayOffers(track) {
+function selectablePlaySources() {
   const out = [], seen = new Set();
-  const offers = (track && track.offers) ? track.offers : [];
-  offers.forEach(o => {
-    if (!o || !o.source || !o.id) return;
-    if (o.source !== 'meting') {
-      const pl = state.plugins.get(o.source) || state.plugins.get('imp_' + o.source);
-      if (!pl || !isPluginEnabled(pl)) return;
-    }
-    if (seen.has(o.source)) return;
-    seen.add(o.source); out.push(o);
-  });
+  const add = (id, name, sub, group, keywords) => {
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    out.push({ id: id, name: name || sourceName(id), sub: sub || '音源', group: group || 'plugin', keywords: keywords || '' });
+  };
+  for (const p of activePlugins(true)) {
+    if (!p || typeof p.search !== 'function') continue;
+    if (p.packStatus === 'config' || p.packStatus === 'tool') continue;
+    const nm = p.name || sourceName(p.id);
+    let sub = 'MusicFree 插件音源';
+    if (p.builtin) sub = p.id === 'audius' ? '内置免费曲库' : '内置音源';
+    else if (p.imported) sub = '自己导入的插件音源';
+    else if (p.packStatus === 'limited') sub = 'MusicFree 插件 · 浏览器可能受限';
+    else sub = 'MusicFree 插件音源';
+    add(p.id, nm, sub, p.builtin ? 'builtin' : 'plugin', [nm, p.id, sub, p.packNote || '', p.description || '', p.packLabel || ''].join(' '));
+  }
+  add('meting', '网易云直连', '按歌名搜网易云 / 导入歌曲直连', 'builtin', '网易云 网易云音乐 网易云直连 netease meting wy');
   return out;
+}
+function applyPlaySourceFilter() {
+  const inp = $('#playSourceFilter');
+  const body = $('#playSetupBody'); if (!body) return;
+  const kw = String(inp ? inp.value : '').trim().toLowerCase();
+  let any = false;
+  body.querySelectorAll('[data-source-row]').forEach(el => {
+    const text = (el.getAttribute('data-source-keywords') || '').toLowerCase();
+    const show = !kw || text.indexOf(kw) >= 0;
+    el.style.display = show ? '' : 'none';
+    if (show) any = true;
+  });
+  body.querySelectorAll('[data-source-group]').forEach(grp => {
+    const hasVisible = Array.from(grp.querySelectorAll('[data-source-row]')).some(el => el.style.display !== 'none');
+    grp.style.display = hasVisible ? '' : 'none';
+  });
+  const empty = $('#playSourceEmpty');
+  if (empty) empty.style.display = any ? 'none' : '';
 }
 function renderPlaySetupModal() {
   const body = $('#playSetupBody'); if (!body) return;
@@ -4572,39 +4760,63 @@ function renderPlaySetupModal() {
   const rawPref = state.settings.playSource || 'auto';
   const pref = rawPref !== 'auto' ? rawPref : 'auto';
   const resolvedSrc = (state.currentResolved && !state.currentResolved.offline && state.currentResolved.source) ? state.currentResolved.source : '';
-  const offers = usablePlayOffers(t);
-  const sourceRows = [];
-  sourceRows.push(`<button class="play-opt${pref === 'auto' ? ' active' : ''}" type="button" data-play-source="auto">
-    <span class="po-main"><span><span class="po-name">自动选择（推荐）</span><span class="po-sub">按音质和可用性自动挑，缺源自动换</span></span></span>
-    ${resolvedSrc ? `<span class="po-tag">正在播放：${esc(sourceName(resolvedSrc))}</span>` : ''}
-    <span class="po-check"></span>
-  </button>`);
-  offers.forEach(o => {
-    const sid = o.source;
-    const sub = sid === 'meting' ? '网易云歌单直连' : (o.pluginId ? 'MusicFree 插件音源' : '可用音源');
-    sourceRows.push(`<button class="play-opt${pref === sid ? ' active' : ''}" type="button" data-play-source="${esc(sid)}">
-      <span class="po-main"><span><span class="po-name">${esc(sourceName(sid))}</span><span class="po-sub">${esc(sub)}</span></span></span>
-      ${resolvedSrc === sid ? '<span class="po-tag">正在播放</span>' : ''}
+  const sources = selectablePlaySources();
+  const builtin = sources.filter(x => x.group === 'builtin');
+  const plugins = sources.filter(x => x.group !== 'builtin');
+  const rowHTML = (o) => {
+    const active = pref === o.id;
+    const tags = [];
+    if (resolvedSrc === o.id) tags.push('<span class="po-tag">正在播放</span>');
+    return `<button class="play-opt${active ? ' active' : ''}" type="button" data-play-source="${esc(o.id)}" data-source-row="1" data-source-keywords="${esc(o.keywords)}">
+      <span class="po-main"><span><span class="po-name">${esc(o.name)}</span><span class="po-sub">${esc(o.sub)}</span></span></span>
+      ${tags.join('')}
       <span class="po-check"></span>
-    </button>`);
-  });
+    </button>`;
+  };
+  const builtinHtml = builtin.map(rowHTML).join('');
+  const pluginHtml = plugins.map(rowHTML).join('');
   const qualityItems = [
     { q: 'low', name: '标准 128k', sub: '省流量 / 最稳' },
     { q: 'standard', name: '高品质 320k', sub: '优先 320k' },
     { q: 'high', name: '无损 FLAC', sub: '音源支持时' }
   ];
+  const filterVal = state.playSetupFilter || '';
   body.innerHTML = `<div class="play-setup-section">
-    <div class="play-setup-head"><h4>用什么音源播放</h4><small>${pref === 'auto' ? '当前：自动选择' : '当前优先：' + esc(sourceName(pref))}</small></div>
-    <div class="play-opt-list">${sourceRows.join('')}</div>
-    <p class="play-setup-note">${t ? (offers.length > 1 ? '这里列出当前歌曲可用的音源；选定后，其他有该音源的歌也会优先用它，没有该音源时会自动回退到其他可用音源。' : '当前歌曲只有这一个可用音源；选定后其他有该音源的歌也会优先用它。') : '先播放一首歌，再回到这里选择音源。'}</p>
+    <div class="play-setup-head"><h4>用什么音源播放（可任选）</h4><small>${pref === 'auto' ? '当前：自动选择' : '当前优先：' + esc(sourceName(pref))}</small></div>
+    <div class="play-opt-list">
+      <button class="play-opt${pref === 'auto' ? ' active' : ''}" type="button" data-play-source="auto">
+        <span class="po-main"><span><span class="po-name">自动选择（推荐）</span><span class="po-sub">按音质和可用性自动挑，缺源自动换</span></span></span>
+        ${resolvedSrc ? `<span class="po-tag">正在播放：${esc(sourceName(resolvedSrc))}</span>` : ''}
+        <span class="po-check"></span>
+      </button>
+    </div>
+    <div class="play-source-catalog" id="playSourceCatalog">
+      <input class="play-source-filter" id="playSourceFilter" type="text" autocomplete="off" placeholder="搜索音源，共 ${sources.length} 个可选（QQ / 酷狗 / 酷我 / 网易云 / 插件…）" value="${esc(filterVal)}">
+      <div class="play-source-group" data-source-group="builtin">
+        <div class="play-source-group-title"><span>内置音源</span><small>${builtin.length} 个</small></div>
+        <div class="play-opt-list">${builtinHtml}</div>
+      </div>
+      <div class="play-source-group" data-source-group="plugin">
+        <div class="play-source-group-title"><span>插件音源</span><small>${plugins.length} 个已启用</small></div>
+        <div class="play-opt-list">${pluginHtml}</div>
+      </div>
+      <div class="play-source-empty" id="playSourceEmpty" style="display:none">没有匹配的音源，换个关键词试试</div>
+    </div>
+    <p class="play-setup-note">共 <b>${sources.length}</b> 个已启用音源可手动选：选中后会按歌名+歌手去该音源找这首歌并立即换源播放；导入的网易云歌曲也能这样换源。某个音源听不了，直接再点另一个音源就行。已停用的音源可在「我的 → 音源」里打开。</p>
   </div>
   <div class="play-setup-section">
     <div class="play-setup-head"><h4>播放音质</h4><small>切换后立即用新音质重载当前歌曲</small></div>
     <div class="play-quality-grid">${qualityItems.map(it => `<button class="play-quality-btn${curQ === it.q ? ' active' : ''}" type="button" data-play-quality="${it.q}"><span>${it.name}</span><small>${it.sub}</small></button>`).join('')}</div>
     <p class="play-setup-note">实际音质由音源支持情况决定；音源没有请求的音质时会自动降到可用音质，并在播放页显示实际音质。</p>
   </div>`;
+  const fi = $('#playSourceFilter');
+  if (fi) {
+    fi.addEventListener('input', () => { state.playSetupFilter = fi.value; applyPlaySourceFilter(); });
+    applyPlaySourceFilter();
+  }
 }
 function openPlaySetupModal() {
+  state.playSetupFilter = '';
   renderPlaySetupModal();
   openModal('modalPlaySetup');
 }
@@ -4613,9 +4825,23 @@ function applyPlaySourceChoice(val) {
   state.settings.playSource = val;
   saveSettings();
   state.resolved.clear();
+  const curUid = state.current ? state.current.uid : '';
   if (state.current) {
-    toast(val === 'auto' ? '播放音源：自动选择，正在重新加载当前歌曲' : ('播放音源已设为「' + sourceName(val) + '」，正在重新加载当前歌曲'), 3000);
-    try { playTrack(state.current, state.queue, state.queueIndex, { force: true, restart: true, heart: state.playingHeart, forceResolve: true }); } catch (e) {}
+    const hasOffer = val !== 'auto' && ((state.current.offers || []).some(o => o.source === val));
+    const msg = val === 'auto' ? '播放音源：自动选择，正在重新加载当前歌曲'
+      : (hasOffer ? ('播放音源已设为「' + sourceName(val) + '」，正在重载当前歌曲') : ('正在用「' + sourceName(val) + '」找这首歌并换源播放…'));
+    toast(msg, 3400);
+    try {
+      Promise.resolve(playTrack(state.current, state.queue, state.queueIndex, { force: true, restart: true, heart: state.playingHeart, forceResolve: true })).then(() => {
+        if (state.current && state.current.uid === curUid) {
+          if (val !== 'auto' && state.currentResolved && state.currentResolved.source === val && !state.currentResolved.offline) {
+            toast('已用「' + sourceName(val) + '」换源播放成功', 2600);
+          }
+          if (state.playSetupOpen) renderPlaySetupModal();
+          syncNowPlayingMeta();
+        }
+      }).catch(() => {});
+    } catch (e) {}
   } else toast(val === 'auto' ? '播放音源：自动选择' : ('播放音源已设为「' + sourceName(val) + '」'), 2400);
   if (state.current) syncNowPlayingMeta();
   renderPlaySetupModal();
@@ -4632,7 +4858,7 @@ function applyPlayQualityChoice(q) {
     try { playTrack(state.current, state.queue, state.queueIndex, { force: true, restart: true, heart: state.playingHeart, forceResolve: true }); } catch (e) {}
   } else toast('播放音质已设为「' + qualityLabel(q) + '」', 2400);
   if (state.current) syncNowPlayingMeta();
-  renderPlaySetupModal();
+  if (state.playSetupOpen) renderPlaySetupModal();
   if (state.view === 'mine' && state.mineTab === 'storage') renderMineStorage($('#mineContent'));
 }
 
@@ -4640,11 +4866,13 @@ function applyPlayQualityChoice(q) {
 function openModal(id) {
   const el = document.getElementById(id); if (!el) return;
   el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+  if (id === 'modalPlaySetup') state.playSetupOpen = true;
   document.body.classList.add('no-scroll');
 }
 function closeModal(id) {
   const el = document.getElementById(id); if (!el) return;
   el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
+  if (id === 'modalPlaySetup') state.playSetupOpen = false;
   if (!document.querySelector('.modal.open') && !state.nowPlayingOpen) document.body.classList.remove('no-scroll');
   if (id === 'modalSources') {
     renderSearchSourceTrigger();
