@@ -4545,6 +4545,8 @@ function updatePlayingUI() {
 function openNowPlaying() {
   const np = $('#np');
   if (!np) return;
+  // 播放页在弹层之上才显示：先把歌单/搜索音源等弹层关掉，避免导入歌单点歌后卡在选歌弹层
+  $$('.modal.open').forEach(m => { if (m.id !== 'modalPlaySetup') closeModal(m.id); });
   state.nowPlayingOpen = true;
   np.classList.add('open');
   np.setAttribute('aria-hidden', 'false');
@@ -7360,13 +7362,14 @@ function bindEvents() {
       let track = idx >= 0 ? list[idx] : getTrackByUid(uid);
       if (!track) return;
       const wasSame = state.current && state.current.uid === uid;
+      const inModal = !!(card.closest && card.closest('.modal.open'));
       if (ctx === 'heart') {
         state.playingHeart = true;
         playTrack(track, list, idx >= 0 ? idx : 0, { heart: true });
       } else {
         playTrack(track, list.length ? list : [track], idx >= 0 ? idx : 0);
       }
-      if (!wasSame) openNowPlaying();
+      if (!wasSame || inModal) openNowPlaying();
       return;
     }
   });
