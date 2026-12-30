@@ -828,6 +828,41 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
   .play-quality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+/* ===== 性能优化：削减高开销滤镜/常驻动画，滚动与点按更跟手 ===== */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.bg .blob{display:none!important}
+.wallpaper-layer{inset:0!important;transform:none!important;filter:blur(min(var(--wp-blur,0px),8px))!important;transition:background-color .2s ease!important}
+.np-bg{inset:0!important;transform:none!important;filter:none!important;opacity:.34!important}
+.np{transition:transform .2s ease-out,opacity .14s linear!important}
+.np *{transition-duration:.12s!important}
+.modal{background:rgba(0,0,0,.74)!important;transition:opacity .16s ease!important}
+.modal-card{transition:transform .16s ease-out!important;box-shadow:0 -12px 36px rgba(0,0,0,.45)!important}
+.mini{background:rgba(9,14,16,.97)!important}
+.bottom-nav{background:rgba(7,11,12,.97)!important}
+.sidebar{background:linear-gradient(180deg,rgba(7,11,12,.98),rgba(5,8,9,.97))!important}
+.home-search,.search-bar{background:rgba(12,19,21,.94)!important;box-shadow:none!important}
+.page.active{animation:none!important}
+.card{animation:none!important;transition:border-color .12s ease,background .12s ease!important}
+.card:hover{transform:none!important;box-shadow:none!important}
+.cover img,.card:hover .cover img{transition:none!important;transform:none!important}
+.card-play{opacity:1!important;transform:none!important;transition:none!important}
+.card-like,.card-dl{transition:none!important}
+.card-like:hover,.card-dl:hover{transform:none!important}
+.card:hover .cover img{transform:none!important}
+.btn,.icon-btn,.chip,.bottom-nav button,.np-pill,.lyric-line,.playlist-card,.switch,.switch::after,.toast{transition-duration:.12s!important}
+.bottom-nav button.active svg{filter:none!important}
+.lyric-line.active{text-shadow:none!important}
+.np-lyrics{scroll-behavior:auto!important}
+.seek .fill{box-shadow:none!important}
+.np-play{box-shadow:0 6px 18px rgba(var(--mint-rgb),.2)!important}
+.np-cover-wrap::after{box-shadow:none!important}
+.np-disc{box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)!important}
+button,a,[role="button"],.card,.row,.chip{touch-action:manipulation}
+.playlist-more-wrap{display:flex;justify-content:center;padding:14px 0 6px}
+.sk,.sk-cover,.sk-line{animation:none!important}
+.sk-cover{background:linear-gradient(110deg,rgba(255,255,255,.045),rgba(255,255,255,.085),rgba(255,255,255,.045))!important}
+.sk-line{background:rgba(255,255,255,.07)!important}
+
 </style>
 </head>
 <body>
@@ -1418,7 +1453,7 @@ function applyWallpaper() {
   layer.style.backgroundPosition = 'center';
   layer.style.backgroundColor = '#050809';
   const dim = Math.max(0, Math.min(85, Number(state.settings.wallpaperDim) || 0));
-  const blur = Math.max(0, Math.min(20, Number(state.settings.wallpaperBlur) || 0));
+  const blur = Math.max(0, Math.min(8, Number(state.settings.wallpaperBlur) || 0));
   document.documentElement.style.setProperty('--wp-dim', (dim / 100).toFixed(2));
   document.documentElement.style.setProperty('--wp-blur', blur + 'px');
   document.body.classList.add('has-wallpaper');
@@ -1685,7 +1720,7 @@ function loadSettings() {
       const tc = normalizeHexColor(raw.themeColor); if (tc) state.settings.themeColor = tc;
       if (raw.wallpaperId && (raw.wallpaperId === 'custom' || WALLPAPER_PRESETS.some(x => x.id === raw.wallpaperId))) state.settings.wallpaperId = raw.wallpaperId;
       if (raw.wallpaperDim != null && isFinite(Number(raw.wallpaperDim))) state.settings.wallpaperDim = Math.max(0, Math.min(85, Number(raw.wallpaperDim)));
-      if (raw.wallpaperBlur != null && isFinite(Number(raw.wallpaperBlur))) state.settings.wallpaperBlur = Math.max(0, Math.min(20, Number(raw.wallpaperBlur)));
+      if (raw.wallpaperBlur != null && isFinite(Number(raw.wallpaperBlur))) state.settings.wallpaperBlur = Math.max(0, Math.min(8, Number(raw.wallpaperBlur)));
       if (raw.playSource && typeof raw.playSource === 'string') state.settings.playSource = raw.playSource;
     }
   } catch (e) {}
@@ -1715,6 +1750,12 @@ async function cacheGet(key, maxAgeMs) {
 async function cacheSet(key, data) {
   const entry = { key, data, at: Date.now(), size: entrySize(data) };
   state.memCache.set(key, entry);
+  // 内存缓存只保留最近 24 条，避免长期播放/搜索把整页缓存都堆在内存里
+  while (state.memCache.size > 24) {
+    const oldest = state.memCache.keys().next().value;
+    if (oldest === undefined) break;
+    state.memCache.delete(oldest);
+  }
   try { await dbPut('cache', entry); } catch (err) {}
   scheduleSideCacheLabel();
 }
@@ -2921,6 +2962,12 @@ async function resolveTrack(track, opts) {
         r.offerKey = k;
         clearSourceFailure(track, offer.source);
         state.resolved.set(cacheKey, { at: Date.now(), result: r });
+        // 播放解析缓存最多留 80 条，旧记录及时释放
+        while (state.resolved.size > 80) {
+          const oldest = state.resolved.keys().next().value;
+          if (oldest === undefined) break;
+          state.resolved.delete(oldest);
+        }
         return r;
       }
     } catch (e) {
@@ -3100,6 +3147,11 @@ async function loadLyricsFor(track, force) {
   try { result = await findLyrics(track); } catch (e) { result = null; }
   if (!result || !result.lines) result = { lines: [], synced: false, provider: '' };
   state.lyricMem.set(track.uid, result);
+  while (state.lyricMem.size > 30) {
+    const oldest = state.lyricMem.keys().next().value;
+    if (oldest === undefined) break;
+    state.lyricMem.delete(oldest);
+  }
   try { await cacheSet(cacheKey, result); } catch (e) {}
   if (state.lyricTrackUid === track.uid) {
     state.currentLyric = result;
@@ -3574,17 +3626,28 @@ function cycleLoopMode() {
 }
 
 /* ---------- 进度条 ---------- */
+let lastProgressWrite = { pct: '', cur: '', dur: '', aria: '' };
 function updateProgressUI() {
+  if (document.hidden) return;
   const dur = getDuration();
   const cur = audio && isFinite(audio.currentTime) ? audio.currentTime : 0;
   const ratio = dur > 0 ? clamp(cur / dur, 0, 1) : 0;
   const pct = (ratio * 100).toFixed(2) + '%';
-  const fill = $('#npFill'); if (fill) fill.style.width = pct;
-  const miniFill = $('#miniFill'); if (miniFill) miniFill.style.setProperty('--p', pct);
-  const curEl = $('#npCur'); if (curEl) curEl.textContent = fmtTime(cur);
-  const durEl = $('#npDur'); if (durEl) durEl.textContent = fmtTime(dur);
-  const seek = $('#npSeek');
-  if (seek) seek.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+  if (pct !== lastProgressWrite.pct) {
+    lastProgressWrite.pct = pct;
+    const fill = $('#npFill'); if (fill) fill.style.width = pct;
+    const miniFill = $('#miniFill'); if (miniFill) miniFill.style.setProperty('--p', pct);
+  }
+  const curText = fmtTime(cur);
+  if (curText !== lastProgressWrite.cur) { lastProgressWrite.cur = curText; const curEl = $('#npCur'); if (curEl) curEl.textContent = curText; }
+  const durText = fmtTime(dur);
+  if (durText !== lastProgressWrite.dur) { lastProgressWrite.dur = durText; const durEl = $('#npDur'); if (durEl) durEl.textContent = durText; }
+  const aria = String(Math.round(ratio * 100));
+  if (aria !== lastProgressWrite.aria) {
+    lastProgressWrite.aria = aria;
+    const seek = $('#npSeek');
+    if (seek) seek.setAttribute('aria-valuenow', aria);
+  }
   const nowMs = Date.now();
   if (state.current && nowMs - lastMediaPosAt >= 850) { lastMediaPosAt = nowMs; updateMediaPositionState(); }
   updateLyricHighlight(false);
@@ -3673,7 +3736,7 @@ function updateLyricHighlight(force) {
     const box = $('#npLyrics');
     if (el && box) {
       const top = el.offsetTop - box.clientHeight * 0.42 + el.clientHeight * 0.5;
-      try { box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } catch (e) { box.scrollTop = Math.max(0, top); }
+      try { box.scrollTo({ top: Math.max(0, top), behavior: 'auto' }); } catch (e) { box.scrollTop = Math.max(0, top); }
     }
   }
 }
@@ -4161,11 +4224,35 @@ function renderSourceFilters() {
   // 把已启用但本页没有结果的音源也列出来，方便知道在搜哪些
   activePlugins(true).forEach(p => { if (sources.indexOf(p.id) < 0) sources.push(p.id); });
   if (state.sourceFilter !== 'all' && sources.indexOf(state.sourceFilter) < 0) state.sourceFilter = 'all';
+  // 结果没变化时不重复重建 40 个筛选按钮
+  const sig = state.sourceFilter + '|' + state.results.length + '|' + sources.map(s => s + ':' + (counts[s] || 0)).join(',');
+  if (box._sig === sig) return;
+  box._sig = sig;
   let html = `<button class="chip ${state.sourceFilter === 'all' ? 'active' : ''}" type="button" data-source-filter="all">全部来源<span class="n">${state.results.length}</span></button>`;
   sources.forEach(s => {
     html += `<button class="chip ${state.sourceFilter === s ? 'active' : ''}" type="button" data-source-filter="${esc(s)}">${esc(sourceChipName(s))}<span class="n">${counts[s] || 0}</span></button>`;
   });
   box.innerHTML = html;
+}
+function renderSearchGrid(list, streaming) {
+  const grid = $('#searchGrid'); if (!grid) return;
+  const arr = list || [];
+  const keys = arr.map(t => t.uid);
+  const prev = state._gridKeys || [];
+  const same = prev.length === keys.length && prev.every((k, i) => k === keys[i]);
+  if (!keys.length) {
+    if (!grid.querySelector('.card.sk')) grid.innerHTML = skeletonCards(8);
+    state._gridKeys = [];
+    return;
+  }
+  const canAppend = !!streaming && prev.length > 0 && keys.length > prev.length && prev.every((k, i) => k === keys[i]);
+  if (canAppend) {
+    // 流式搜索只把新出现的歌追加到末尾，不重建已有卡片
+    grid.insertAdjacentHTML('beforeend', arr.slice(prev.length).map((t, i) => cardHTML(t, 'search', prev.length + i)).join(''));
+  } else if (!(streaming && same)) {
+    grid.innerHTML = arr.map((t, i) => cardHTML(t, 'search', i)).join('');
+  }
+  state._gridKeys = keys;
 }
 function renderSearchResults() {
   const grid = $('#searchGrid'), empty = $('#searchEmpty'), meta = $('#searchMeta'), notice = $('#searchNotice');
@@ -4182,7 +4269,7 @@ function renderSearchResults() {
       moreWrap.style.display = 'none';
       const plist = filteredSearchResults();
       state.searchRenderList = plist;
-      grid.innerHTML = plist.length ? plist.map((t, i) => cardHTML(t, 'search', i)).join('') : skeletonCards(8);
+      renderSearchGrid(plist, true);
       updateCardStates(); updateLikeButtons(); updateDownloadButtons();
       return;
     }
@@ -4190,6 +4277,7 @@ function renderSearchResults() {
     notice.innerHTML = '';
     empty.classList.add('hidden');
     moreWrap.style.display = 'none';
+    state._gridKeys = [];
     grid.innerHTML = skeletonCards(8);
     return;
   }
@@ -4231,9 +4319,10 @@ function renderSearchResults() {
   meta.innerHTML = `搜到 <b style="color:#d6fff2">${state.results.length}</b> 首 · 同歌已合并多源，播放时会自动选可用音源${state.sourceFilter !== 'all' ? ` · 当前只看 ${esc(sourceName(state.sourceFilter))}（${list.length} 首）` : ''}`;
   empty.classList.add('hidden');
   if (!list.length) {
+    state._gridKeys = [];
     grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>这个音源没搜到</h3><p>换回「全部来源」看看。</p></div>';
   } else {
-    grid.innerHTML = list.map((t, i) => cardHTML(t, 'search', i)).join('');
+    renderSearchGrid(list, false);
   }
   moreWrap.style.display = state.resultHasMore && state.sourceFilter === 'all' ? 'flex' : 'none';
   updateCardStates(); updateLikeButtons(); updateDownloadButtons();
@@ -4242,13 +4331,18 @@ async function searchAcrossPlugins(query, page, limit, onPartial) {
   const plugins = activePlugins(true);
   if (!plugins.length) return { items: [], sources: [], hasMore: false };
   const partialItems = [], partialSources = [];
-  let remaining = plugins.length, lastEmit = 0;
+  let remaining = plugins.length, lastEmit = 0, lastEmittedCount = -1, emitTimer = 0;
   const emit = (force) => {
     if (!onPartial) return;
+    const rawCount = partialItems.length;
+    if (!force && rawCount === lastEmittedCount) return; // 没有新歌就不合并/不重绘
     const now = Date.now();
-    if (!force && now - lastEmit < 160) return;
-    lastEmit = now;
-    try { onPartial({ items: mergeTrackLists([partialItems.slice()]), sources: partialSources.slice(), pending: remaining }); } catch (e) {}
+    if (!force && now - lastEmit < 300) {
+      if (!emitTimer) emitTimer = setTimeout(() => { emitTimer = 0; emit(true); }, 300 - (now - lastEmit));
+      return;
+    }
+    lastEmit = now; lastEmittedCount = rawCount;
+    try { onPartial({ items: mergeTrackLists([partialItems]), sources: partialSources.slice(), pending: remaining }); } catch (e) {}
   };
   const results = await Promise.all(plugins.map(p => searchOnePlugin(p, query, page, limit).then(r => {
     remaining--;
@@ -4257,6 +4351,7 @@ async function searchAcrossPlugins(query, page, limit, onPartial) {
     emit(false);
     return r;
   })));
+  clearTimeout(emitTimer);
   const allItems = [];
   const sources = [];
   let hasMore = false;
@@ -4277,7 +4372,7 @@ async function doSearch(query, opts) {
   state.searchStale = false;
   const token = ++state.searchToken;
   if (!append) {
-    state.resultPage = 1; state.results = []; state.searchRenderList = []; state.sourceFilter = 'all';
+    state.resultPage = 1; state.results = []; state.searchRenderList = []; state.sourceFilter = 'all'; state._gridKeys = [];
   }
   const si = $('#searchInput'); if (si && si.value.trim() !== query) si.value = query;
   switchView('search');
@@ -4629,7 +4724,7 @@ function renderAppearanceModal() {
   const theme = normalizeHexColor(state.settings.themeColor) || DEFAULT_THEME;
   const preset = THEME_PRESETS.find(x => x.color === theme);
   const dim = Math.max(0, Math.min(85, Number(state.settings.wallpaperDim) || 0));
-  const blur = Math.max(0, Math.min(20, Number(state.settings.wallpaperBlur) || 0));
+  const blur = Math.max(0, Math.min(8, Number(state.settings.wallpaperBlur) || 0));
   body.innerHTML = `<div class="appearance-section">
     <div class="ap-head"><h4>背景壁纸</h4><small>点一下立即换背景；也可以用自己的照片当壁纸</small></div>
     <div class="wp-grid">
@@ -4641,7 +4736,7 @@ function renderAppearanceModal() {
     <input type="file" id="wallpaperFile" accept="image/*" class="hidden">
     <div class="wp-sliders">
       <label>背景暗度 <b id="wpDimVal">${dim}%</b><input type="range" id="wpDim" min="0" max="85" step="1" value="${dim}"></label>
-      <label>背景模糊 <b id="wpBlurVal">${blur}px</b><input type="range" id="wpBlur" min="0" max="20" step="1" value="${blur}"></label>
+      <label>背景模糊 <b id="wpBlurVal">${blur}px</b><input type="range" id="wpBlur" min="0" max="8" step="1" value="${blur}"></label>
     </div>
   </div>
   <div class="appearance-section">
@@ -4896,18 +4991,51 @@ function openImportModal() {
   const sel = $('#importMatchMode'); if (sel) sel.value = state.settings.importMatchMode === 'selected' ? 'selected' : 'all';
   openModal('modalImport');
 }
+function renderPlaylistRowsChunk(reset) {
+  const list = $('#playlistModalList'); if (!list) return;
+  const total = state.playlistTracks.length;
+  const FIRST = 80, STEP = 100;
+  let start, end;
+  if (reset) {
+    list.innerHTML = '';
+    state.playlistRenderLimit = 0;
+    start = 0; end = Math.min(total, FIRST);
+  } else {
+    start = state.playlistRenderLimit || 0;
+    end = Math.min(total, start + STEP);
+  }
+  if (end <= start) return;
+  const wrap = $('#playlistMoreWrap');
+  const html = state.playlistTracks.slice(start, end).map((t, i) => rowHTML(t, 'playlist', start + i)).join('');
+  if (wrap) wrap.insertAdjacentHTML('beforebegin', html);
+  else list.insertAdjacentHTML('beforeend', html);
+  state.playlistRenderLimit = end;
+  let more = $('#playlistMoreWrap');
+  if (end < total) {
+    if (!more) {
+      list.insertAdjacentHTML('beforeend', '<div id="playlistMoreWrap" class="playlist-more-wrap"></div>');
+      more = $('#playlistMoreWrap');
+    }
+    more.innerHTML = `<button type="button" class="btn btn-sm" id="playlistLoadMoreBtn">加载更多（已显示 ${end} / ${total} 首）</button>`;
+  } else if (more) more.remove();
+  updateCardStates(); updateLikeButtons(); updateDownloadButtons();
+}
+function loadPlaylistRowsMore() { renderPlaylistRowsChunk(false); }
 function openPlaylistModal(id) {
   const pl = state.playlists.get(id);
   if (!pl) { toast('歌单不存在'); return; }
   state.playlistModalId = id;
   state.playlistTracks = (pl.tracks || []).slice();
+  state.playlistRenderLimit = 0;
   $('#playlistModalTitle').textContent = pl.name || '歌单';
   $('#playlistModalSub').textContent = `共 ${state.playlistTracks.length} 首${pl.source === 'netease' ? ' · 来自网易云导入（可播放 / 下载 / 看歌词）' : ' · 匹配自启用的音源'}`;
   const list = $('#playlistModalList');
   if (!state.playlistTracks.length) {
     list.innerHTML = '<div class="empty" style="padding:26px 12px"><h3>歌单还是空的</h3><p>再导入一些歌曲试试。</p></div>';
   } else {
-    list.innerHTML = state.playlistTracks.map((t, i) => rowHTML(t, 'playlist', i)).join('');
+    list.scrollTop = 0;
+    // 3000+ 首的歌单先渲染前 80 首，滑到底点“加载更多”再分批追加，避免一次性塞几千行 DOM 卡死
+    renderPlaylistRowsChunk(true);
   }
   openModal('modalPlaylist');
   updateCardStates(); updateLikeButtons(); updateDownloadButtons();
@@ -6370,6 +6498,8 @@ function bindEvents() {
       openPlaylistModal(openPl.getAttribute('data-open-playlist'));
       return;
     }
+    const morePl = e.target.closest ? e.target.closest('#playlistLoadMoreBtn') : null;
+    if (morePl) { loadPlaylistRowsMore(); return; }
     const closeBtn = e.target.closest ? e.target.closest('[data-close-modal]') : null;
     if (closeBtn) { closeModal(closeBtn.getAttribute('data-close-modal')); return; }
     const srcBtn = e.target.closest ? e.target.closest('#searchSourceBtn, #heartSourceBtn, #sourcePickDone, #sourcePickReset, #sourcePickAll, #sourcePickNone, #minePickSourcesBtn, #settingsPickSourcesBtn') : null;
@@ -6544,7 +6674,7 @@ function bindEvents() {
       const lab = $('#wpDimVal'); if (lab) lab.textContent = state.settings.wallpaperDim + '%';
       applyWallpaper();
     } else if (el.id === 'wpBlur') {
-      state.settings.wallpaperBlur = Math.max(0, Math.min(20, Number(el.value) || 0));
+      state.settings.wallpaperBlur = Math.max(0, Math.min(8, Number(el.value) || 0));
       const lab = $('#wpBlurVal'); if (lab) lab.textContent = state.settings.wallpaperBlur + 'px';
       applyWallpaper();
     }
@@ -6743,13 +6873,28 @@ function initialViewFromHash() {
 
 function installWatermarkHider() {
   const re = /(\u8c46\u5305生成|由\u8c46\u5305|\u8c46\u5305\s*AI\s*生成|\u8c46\u5305AI|AI\s*生成)/;
-  const scan = () => {
-    if (!document.body) return;
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  // 只扫描 body 顶层里“不是应用本体”的注入节点：应用自己渲染的内容不扫，
+  // 内联的大脚本/样式文本也直接跳过，避免每次全量遍历 2MB+ 脚本文本导致卡顿。
+  const scanRoot = (root) => {
+    if (!root || root.nodeType !== 1) return;
+    if (root.classList && (root.classList.contains('app') || root.classList.contains('bg'))) return;
+    if (root.id === 'wallpaperLayer' || root.id === 'wallpaperVeil') return;
+    const tag = root.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') return;
+    if (root.closest && root.closest('.app')) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'NOSCRIPT' || p.tagName === 'TEMPLATE') return NodeFilter.FILTER_REJECT;
+        const v = n.nodeValue;
+        if (!v || v.length > 40) return NodeFilter.FILTER_REJECT; // 只查短文本，避开脚本/大段数据
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
     let n;
     while ((n = walker.nextNode())) {
       const txt = String(n.nodeValue || '').trim();
-      if (!txt || txt.length > 32 || !re.test(txt)) continue;
+      if (!txt || !re.test(txt)) continue;
       const el = n.parentElement;
       if (!el || el.closest('.app') || el.closest('#toast')) continue;
       let target = el;
@@ -6763,17 +6908,34 @@ function installWatermarkHider() {
       target.setAttribute('data-hidden-watermark', '1');
     }
   };
+  const scan = () => {
+    if (!document.body) return;
+    Array.from(document.body.children).forEach(el => {
+      if (el.classList && el.classList.contains('app')) return;
+      try { scanRoot(el); } catch (e) {}
+    });
+  };
   try { scan(); } catch (e) {}
   try {
-    const mo = new MutationObserver(() => {
-      if (mo._busy) return;
-      mo._busy = true;
-      setTimeout(() => { mo._busy = false; try { scan(); } catch (e) {} }, 120);
+    const mo = new MutationObserver((muts) => {
+      let added = null;
+      for (const m of muts) {
+        if (m.target !== document.body) continue;
+        for (const n of m.addedNodes || []) {
+          if (n.nodeType === 1) { if (!added) added = []; added.push(n); }
+        }
+      }
+      if (!added) return;
+      if (mo._pending) mo._pending.push.apply(mo._pending, added); else mo._pending = added;
+      clearTimeout(mo._timer);
+      mo._timer = setTimeout(() => {
+        const roots = mo._pending || []; mo._pending = null;
+        roots.forEach(r => { try { scanRoot(r); } catch (e) {} });
+      }, 250);
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true }); // 只看 body 顶层新增，不监听整个页面子树
   } catch (e) {}
-  let tries = 0;
-  const timer = setInterval(() => { try { scan(); } catch (e) {} if (++tries >= 12) clearInterval(timer); }, 1000);
+  setTimeout(() => { try { scan(); } catch (e) {} }, 1500);
 }
 
 function installAdGuard() {
@@ -6886,16 +7048,54 @@ function installAdGuard() {
     } catch (e) {} finally { window.__shiyrGuardBusy = false; }
   };
   try { clean(); } catch (e) {}
+  // MutationObserver 只做轻量检查：遇到新插入的外链脚本 / 可疑 iframe / 广告节点立即移除，
+  // 不再每 80ms 对整页 querySelectorAll 全量扫描（页面大列表渲染时会拖垮主线程）。
   try {
+    const AD_SEL = 'ins.adsbygoogle, .adsbygoogle, [id*="google_ads"], [class*="ad-banner"], [id*="ad-banner"], [class*="ad-overlay"], [id*="ad-overlay"], [class*="popup-ad"], [id*="popup-ad"]';
+    const inspect = (el) => {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'BASE') { try { el.remove(); } catch (e) {} return true; }
+      if (tag === 'IFRAME' && el.getAttribute('data-shiyin-bridge') !== '1') { try { el.remove(); } catch (e) {} return true; }
+      if (tag === 'META' && String(el.getAttribute('http-equiv') || '').toLowerCase() === 'refresh') { try { el.remove(); } catch (e) {} return true; }
+      if (el.matches && el.matches(AD_SEL)) { try { el.remove(); } catch (e) {} return true; }
+      return false;
+    };
     const mo = new MutationObserver((muts) => {
-      let dirty = false;
-      for (const m of muts) { if (m.addedNodes && m.addedNodes.length) { dirty = true; break; } }
-      if (!dirty) return;
-      clearTimeout(window.__shiyrGuardTimer);
-      window.__shiyrGuardTimer = setTimeout(clean, 80);
+      if (document.hidden) return;
+      for (const m of muts) {
+        if (!m.addedNodes || !m.addedNodes.length) continue;
+        // body 顶层只允许应用壳 / 背景 / 壁纸 / 桥接 iframe / 脚本样式；其余注入层直接移除
+        if (m.target === document.body) {
+          for (const n of m.addedNodes) {
+            if (n.nodeType !== 1) continue;
+            const tag = n.tagName;
+            if (n.classList && (n.classList.contains('app') || n.classList.contains('bg'))) continue;
+            if (n.id === 'wallpaperLayer' || n.id === 'wallpaperVeil') continue;
+            if (tag === 'SCRIPT') { inspect(n); continue; }
+            if (tag === 'LINK' || tag === 'STYLE') continue;
+            if (tag === 'IFRAME') { if (n.getAttribute('data-shiyin-bridge') !== '1') inspect(n); continue; }
+            try { n.remove(); } catch (e) {}
+          }
+          continue;
+        }
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          const tag = n.tagName;
+          if (tag === 'SCRIPT' || tag === 'IFRAME' || tag === 'META' || tag === 'BASE' || tag === 'INS' || tag === 'OBJECT' || tag === 'EMBED') {
+            inspect(n);
+          } else if (n.classList && n.classList.length) {
+            for (const c of n.classList) {
+              if (c.indexOf('ad-') === 0 || c.indexOf('adsbygoogle') === 0 || c.indexOf('google_ads') >= 0) { inspect(n); break; }
+            }
+          }
+        }
+      }
     });
     mo.observe(document.documentElement, { childList: true, subtree: true });
-    setInterval(clean, 4000);
+    // 低频兜底全量清理，且只在页面可见时跑
+    setInterval(() => { if (!document.hidden) { try { clean(); } catch (e) {} } }, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { try { clean(); } catch (e) {} }, 500); });
   } catch (e) {}
 }
 
