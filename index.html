@@ -210,6 +210,7 @@ body.has-wallpaper .bg .mesh{opacity:.32}
 .badge.kw{background:rgba(30,21,4,.72);color:#ffe1a3;border:1px solid rgba(255,210,125,.32)}
 .badge.kg{background:rgba(13,15,34,.72);color:#c7d2ff;border:1px solid rgba(160,174,255,.32)}
 .badge.audius{background:rgba(4,25,20,.72);color:var(--mint-soft);border:1px solid rgba(var(--mint-rgb),.32)}
+.badge.wy{background:rgba(36,8,12,.72);color:#ffc0cb;border:1px solid rgba(255,143,160,.35)}
 .badge.plug{background:rgba(25,13,28,.72);color:#e7c6ff;border:1px solid rgba(214,160,255,.32)}
 .card-like,.card-dl{
   position:absolute;z-index:5;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;
@@ -763,7 +764,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
         <div class="val" id="sideCacheVal">0 MB</div>
         <small>临时缓存 · 可随时清理<br>喜欢、歌单与离线歌曲不会丢<br><span class="side-safe">无广告 · 不存储音频 · 仅供个人学习</span></small>
       </div>
-      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.4</span></div>
+      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.5</span></div>
     </div>
   </aside>
 
@@ -995,11 +996,11 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
   <div class="modal" id="modalImport" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-label="导入网易云歌曲">
       <div class="modal-head">
-        <div><h3>导入网易云歌曲</h3><p>把歌单里的「歌名 - 歌手」或分享文案粘进来，默认自动用全音源逐首匹配，存成歌单「网易云导入」。</p></div>
+        <div><h3>导入网易云歌曲</h3><p>粘贴网易云歌单 / 单曲 / 专辑链接或 163cn.tv 分享短链，自动展开并直接写入歌单；也支持「歌名 - 歌手」文字逐首匹配，统一存成歌单「网易云导入」。</p></div>
         <button class="modal-close" type="button" data-close-modal="modalImport" aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="modal-body">
-        <textarea class="import-area" id="importText" placeholder="粘贴歌名列表或分享文案，例如：&#10;1. 晴天 - 周杰伦&#10;2. 周杰伦 - 七里香（写反也能匹配）&#10;分享林俊杰的单曲《江南》&#10;（每行一首，最多 80 首；txt / JSON 也行）"></textarea>
+        <textarea class="import-area" id="importText" placeholder="粘贴网易云歌单链接 / 163cn.tv 分享文案，或歌名列表，例如：&#10;https://163cn.tv/xxxx（自动展开成歌单，最多 1000 首）&#10;分享林俊杰的单曲《江南》&#10;1. 晴天 - 周杰伦&#10;（文字每行一首，最多 80 首；txt / JSON 也行）"></textarea>
         <div class="import-tools">
           <label>匹配音源
             <select id="importMatchMode" aria-label="导入匹配音源">
@@ -1010,7 +1011,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
           <button class="btn btn-sm btn-ghost" type="button" id="importPasteBtn">粘贴剪贴板</button>
         </div>
         <div class="import-row">
-          <small>浏览器不能跨域直接抓取网易云歌单链接；可复制歌单文字、分享文案或选择 txt / JSON 文件。歌名不匹配时会跳过并列出来。</small>
+          <small>支持网易云歌单 / 单曲 / 专辑链接和 163cn.tv 分享短链，短链会自动展开成歌单；也支持把「歌名 - 歌手」整段粘贴，或选择 txt / JSON 文件。文字歌名不匹配时会跳过并列出来。</small>
           <label class="btn btn-sm btn-ghost" style="cursor:pointer">选择 txt / JSON 文件<input type="file" id="importFile" accept=".txt,.json,text/plain,application/json" class="hidden"></label>
         </div>
         <div class="progress-line" id="importProgress"><i id="importProgressBar"></i></div>
@@ -1018,7 +1019,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
       </div>
       <div class="modal-foot">
         <button class="btn btn-ghost" type="button" data-close-modal="modalImport">取消</button>
-        <button class="btn btn-primary" type="button" id="importStartBtn">开始匹配并导入</button>
+        <button class="btn btn-primary" type="button" id="importStartBtn">开始导入</button>
       </div>
     </div>
   </div>
@@ -1165,6 +1166,7 @@ const state = {
   settings: {
     enabled: { qq: true, kw: true, kg: true, audius: false },
     packEnabled: {},
+    sourcesVersion: 2,
     playMode: 'order',
     quality: 'standard',
     downloadQuality: 'standard',
@@ -1407,7 +1409,8 @@ const SOURCE_META = {
   qq: { name: 'QQ音乐', short: 'QQ', cls: 'qq', color: '#69dcff' },
   kw: { name: '酷我', short: 'KW', cls: 'kw', color: '#ffd27d' },
   kg: { name: '酷狗', short: 'KG', cls: 'kg', color: '#a8b8ff' },
-  audius: { name: 'Audius', short: 'AD', cls: 'audius', color: '#86f5cb' }
+  audius: { name: 'Audius', short: 'AD', cls: 'audius', color: '#86f5cb' },
+  meting: { name: '网易云直连', short: 'WY', cls: 'wy', color: '#ff8fa0' }
 };
 function sourceInfo(track, offer) {
   const sid = offer && offer.source ? offer.source : (track && track.source) || '';
@@ -1519,6 +1522,14 @@ function loadSettings() {
     if (raw && typeof raw === 'object') {
       state.settings.enabled = Object.assign({ qq: true, kw: true, kg: true, audius: false }, raw.enabled || {});
       state.settings.packEnabled = (raw.packEnabled && typeof raw.packEnabled === 'object' && !Array.isArray(raw.packEnabled)) ? Object.assign({}, raw.packEnabled) : {};
+      state.settings.sourcesVersion = Number(raw.sourcesVersion) || 0;
+      if (state.settings.sourcesVersion !== 2) {
+        // v2：全部可用音源默认加入搜索（之前只启用了 5 个）
+        state.settings.enabled = { qq: true, kg: true, kw: true, audius: false };
+        state.settings.packEnabled = {};
+        state.settings.sourcesVersion = 2;
+        try { localStorage.setItem(LS_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+      }
       if (raw.playMode) state.settings.playMode = raw.playMode;
       if (raw.quality) state.settings.quality = normalizeQualitySetting(raw.quality);
       if (raw.downloadQuality) state.settings.downloadQuality = normalizeQualitySetting(raw.downloadQuality);
@@ -2430,7 +2441,9 @@ function instantiateImported(record) {
 function packPluginIsEnabled(meta) {
   const m = state.settings.packEnabled || {};
   if (meta && Object.prototype.hasOwnProperty.call(m, meta.recordId)) return m[meta.recordId] === true;
-  return !!(meta && meta.defaultEnabled);
+  // 默认把全部可搜索音源都加入（需配置/歌词工具除外）
+  if (meta && (meta.status === 'tool' || meta.status === 'config')) return false;
+  return true;
 }
 function createPackPlugins() {
   const map = new Map();
@@ -2503,7 +2516,7 @@ async function searchOnePlugin(plugin, query, page, limit, timeoutMs) {
   let timer = 0;
   try {
     const activeN = activePlugins(true).length;
-    const ms = timeoutMs || (plugin.builtin ? 16000 : (activeN <= 1 ? 16000 : 5500));
+    const ms = timeoutMs || (plugin.builtin ? (activeN > 8 ? 9000 : 16000) : (plugin.packStatus === 'limited' ? 3800 : (activeN <= 1 ? 16000 : 6500)));
     const res = await Promise.race([
       plugin.search(query, page || 1, { limit: limit || 30 }),
       new Promise((_, rej) => { timer = setTimeout(() => rej(mkErr('搜索超时（' + Math.round(ms / 1000) + ' 秒）', 'TIMEOUT')), ms); })
@@ -2533,6 +2546,12 @@ function offlineObjectUrl(rec) {
 async function resolveOffer(offer, track, qualityOverride) {
   const source = offer.source;
   const wantQ = normalizeQualitySetting(qualityOverride || state.settings.quality);
+  // 网易云歌单直连（Meting 公开镜像）：歌单导入时直接拿到歌曲 id，不需要逐首搜索
+  if (source === 'meting') {
+    const raw = offer.raw || {};
+    const url = raw.metingUrl || ('https://api.injahow.cn/meting/?server=netease&type=url&id=' + encodeURIComponent(offer.id));
+    return { url: upgradeHttps(url), ext: '.mp3', quality: wantQ, source: 'meting', headers: null };
+  }
   if (source === 'audius') {
     const r = await audiusResolve(offer);
     r.quality = r.quality || wantQ;
@@ -2698,6 +2717,18 @@ async function findLyrics(track) {
   if (!track) return null;
   const title = track.title || '';
   const artist = firstArtist(track.artist) || '';
+  // 0) 网易云歌单直连歌词（Meting lrc 接口，CORS 开放）
+  const metingOffer = (track.offers || []).find(o => o.source === 'meting' && o.raw && o.raw.lrcUrl);
+  if (metingOffer) {
+    try {
+      const lres = await fetchWithTimeout(metingOffer.raw.lrcUrl, { method: 'GET', credentials: 'omit' }, 9000);
+      if (lres.ok) {
+        const ltxt = await lres.text();
+        const mn = normalizeLyricPayload(ltxt, '', '网易云音乐');
+        if (mn.lines.length) return mn;
+      }
+    } catch (e) {}
+  }
   const qqOffer = (track.offers || []).find(o => o.source === 'qq');
   // 1) QQ 歌词优先：中文歌曲通常为简体且带时间轴
   if (qqOffer) {
@@ -3782,8 +3813,8 @@ function renderSourcePicker(resetScroll) {
   const section = (title, hint, list) => `<div class="src-group-title">${esc(title)}${hint ? `<small>${esc(hint)}</small>` : ''}</div>` + list.map(p => pluginCardHTML(p, { hideDelete: true })).join('');
   let html = '';
   html += section('基础音源', '', builtins);
-  html += section('内置插件 · 推荐 / 可用（' + packRec.length + '）', '默认已勾选验证可用的插件，可以自由增减', packRec);
-  html += section('内置插件 · 其余全部（' + packOther.length + '）', '浏览器受限 / 需配置，默认关闭，也可以手动打开试试', packOther);
+  html += section('内置插件 · 推荐 / 可用（' + packRec.length + '）', '已默认勾选并加入搜索，可以自由增减', packRec);
+  html += section('内置插件 · 其余全部（' + packOther.length + '）', '可搜索的已默认全部加入搜索（浏览器受限的可能搜不到，可关掉）；需配置 / 歌词工具已置灰', packOther);
   if (imported.length) html += section('我导入的插件（' + imported.length + '）', '', imported);
   body.innerHTML = html || '<div class="empty"><h3>还没有可用音源</h3></div>';
   try { body.scrollTop = prevScroll; } catch (e) {}
@@ -3822,6 +3853,18 @@ function renderSearchResults() {
   renderSearchSourceTrigger();
   renderSourceFilters();
   if (state.resultLoading) {
+    if (state.resultQuery && state.results && state.results.length) {
+      // 边搜边显示：已返回的结果先出来，不用等全部音源
+      meta.innerHTML = `正在搜索「${esc(state.resultQuery)}」… 已找到 <b style="color:#d6fff2">${state.results.length}</b> 首，还在等其余音源`;
+      notice.innerHTML = '';
+      empty.classList.add('hidden');
+      moreWrap.style.display = 'none';
+      const plist = filteredSearchResults();
+      state.searchRenderList = plist;
+      grid.innerHTML = plist.length ? plist.map((t, i) => cardHTML(t, 'search', i)).join('') : skeletonCards(8);
+      updateCardStates(); updateLikeButtons(); updateDownloadButtons();
+      return;
+    }
     meta.textContent = state.resultQuery ? `正在搜索「${state.resultQuery}」…` : '输入歌名、歌手或专辑开始搜索';
     notice.innerHTML = '';
     empty.classList.add('hidden');
@@ -3850,7 +3893,8 @@ function renderSearchResults() {
   }
   const fails = (state.searchSources || []).filter(x => x.error);
   if (fails.length) {
-    notice.innerHTML = `<div class="notice">有 ${fails.length} 个音源没响应：${esc(fails.map(x => (x.plugin && x.plugin.name) || '音源').join('、'))}。结果里仍然会显示其他音源找到的歌，部分插件源可能受浏览器跨域限制。</div>`;
+    const failNames = fails.map(x => (x.plugin && x.plugin.name) || '音源');
+    notice.innerHTML = `<div class="notice">有 ${fails.length} 个音源没响应（${esc(failNames.slice(0, 6).join('、'))}${fails.length > 6 ? ' 等' : ''}），多为浏览器跨域受限；其他音源找到的歌仍正常显示，可在「搜索音源」里把用不到的关掉。</div>`;
   } else notice.innerHTML = '';
   const list = filteredSearchResults();
   state.searchRenderList = list;
@@ -3873,10 +3917,25 @@ function renderSearchResults() {
   moreWrap.style.display = state.resultHasMore && state.sourceFilter === 'all' ? 'flex' : 'none';
   updateCardStates(); updateLikeButtons(); updateDownloadButtons();
 }
-async function searchAcrossPlugins(query, page, limit) {
+async function searchAcrossPlugins(query, page, limit, onPartial) {
   const plugins = activePlugins(true);
   if (!plugins.length) return { items: [], sources: [], hasMore: false };
-  const results = await Promise.all(plugins.map(p => searchOnePlugin(p, query, page, limit)));
+  const partialItems = [], partialSources = [];
+  let remaining = plugins.length, lastEmit = 0;
+  const emit = (force) => {
+    if (!onPartial) return;
+    const now = Date.now();
+    if (!force && now - lastEmit < 160) return;
+    lastEmit = now;
+    try { onPartial({ items: mergeTrackLists([partialItems.slice()]), sources: partialSources.slice(), pending: remaining }); } catch (e) {}
+  };
+  const results = await Promise.all(plugins.map(p => searchOnePlugin(p, query, page, limit).then(r => {
+    remaining--;
+    if (r.items && r.items.length) partialItems.push.apply(partialItems, r.items);
+    partialSources.push({ plugin: r.plugin, id: r.plugin.id, isEnd: r.isEnd, error: r.error, count: r.items ? r.items.length : 0 });
+    emit(false);
+    return r;
+  })));
   const allItems = [];
   const sources = [];
   let hasMore = false;
@@ -3921,7 +3980,14 @@ async function doSearch(query, opts) {
     }
   }
   let res;
-  try { res = await searchAcrossPlugins(query, page, 30); }
+  const onPartial = append ? null : (partial) => {
+    if (token !== state.searchToken || state.resultQuery !== query) return;
+    state.results = partial.items || [];
+    state.searchSources = partial.sources || [];
+    state.resultHasMore = !!(partial.sources || []).some(s => s && !s.isEnd);
+    renderSearchResults();
+  };
+  try { res = await searchAcrossPlugins(query, page, 30, onPartial); }
   catch (e) { res = { items: [], sources: [], hasMore: false }; }
   if (token !== state.searchToken || state.resultQuery !== query) return;
   if (append) {
@@ -4131,7 +4197,7 @@ function renderMinePlugins(box) {
     ${builtins.map(p => pluginCardHTML(p)).join('')}
   </div>
   <div class="panel">
-    <div class="panel-title"><div><h3>内置插件包 <span class="ver">${packAll.length} 个全部已内置</span></h3><p>之前插件包里的 39 个独立插件 + 神·综合音源 2 个版本，全部写进本机，<b>不用再手动导入、不依赖云端</b>；勾哪个就只搜哪个。带「受限 / 需配置」的默认关闭，可以自己打开试试。</p></div></div>
+    <div class="panel-title"><div><h3>内置插件包 <span class="ver">${packAll.length} 个全部已内置</span></h3><p>之前插件包里的 39 个独立插件 + 神·综合音源 2 个版本，全部写进本机，<b>不用再手动导入、不依赖云端</b>；勾哪个就只搜哪个。除需配置和歌词工具外，<b>其余 36 个音源已默认全部勾选加入搜索</b>，浏览器受限的可以手动关掉。</p></div></div>
     <div class="pack-subtitle">推荐 / 可用（${packRec.length} 个）</div>
     ${packRec.map(p => pluginCardHTML(p)).join('')}
     <details class="pack-more"${state.packMoreOpen ? ' open' : ''}>
@@ -4364,7 +4430,7 @@ function openPlaylistModal(id) {
   state.playlistModalId = id;
   state.playlistTracks = (pl.tracks || []).slice();
   $('#playlistModalTitle').textContent = pl.name || '歌单';
-  $('#playlistModalSub').textContent = `共 ${state.playlistTracks.length} 首${pl.source === 'netease' ? ' · 来自网易云导入' : ''} · 匹配自启用的音源`;
+  $('#playlistModalSub').textContent = `共 ${state.playlistTracks.length} 首${pl.source === 'netease' ? ' · 来自网易云导入（可播放 / 下载 / 看歌词）' : ' · 匹配自启用的音源'}`;
   const list = $('#playlistModalList');
   if (!state.playlistTracks.length) {
     list.innerHTML = '<div class="empty" style="padding:26px 12px"><h3>歌单还是空的</h3><p>再导入一些歌曲试试。</p></div>';
@@ -4902,6 +4968,19 @@ function neteaseTargetFromUrl(u) {
   if (/163cn\.tv/i.test(u)) return { type: 'short', id: '' };
   return null;
 }
+function metingItemMeta(x) {
+  const url = String((x && x.url) || '');
+  const lrc = String((x && x.lrc) || '');
+  const pick = (u) => { const m = /[?&]id=(\d+)/i.exec(u || ''); return m ? m[1] : ''; };
+  return {
+    title: cleanText((x && (x.name || x.title)) || ''),
+    artist: cleanText((x && (x.artist || x.singer)) || ''),
+    songId: pick(url) || pick(lrc) || cleanText(String((x && x.id) || '')),
+    artwork: String((x && x.pic) || ''),
+    metingUrl: url,
+    lrcUrl: lrc
+  };
+}
 async function fetchMeting(kind, id) {
   let lastErr = '';
   for (const base of NETEASE_METING_MIRRORS) {
@@ -4913,7 +4992,8 @@ async function fetchMeting(kind, id) {
       if (!res.ok) { lastErr = 'HTTP ' + res.status; continue; }
       const data = await res.json();
       if (Array.isArray(data) && data.length) {
-        return data.map(x => ({ title: cleanText(x.name || x.title || ''), artist: cleanText(x.artist || x.singer || '') })).filter(x => x.title);
+        const items = data.map(metingItemMeta).filter(x => x.title);
+        if (items.length) return items;
       }
       lastErr = '接口返回为空';
     } catch (e) {
@@ -4922,18 +5002,138 @@ async function fetchMeting(kind, id) {
   }
   throw new Error(lastErr || '无法访问歌单接口');
 }
+function neteaseTargetFromLooseText(text) {
+  let s = String(text || '').replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/gi, '&');
+  // 优先识别 canonical / og:url 里的正式链接，避免把页面里的单曲链接误认成歌单
+  let m = /<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i.exec(s) || /<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)/i.exec(s) || /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:url["']/i.exec(s);
+  const check = (u) => {
+    if (!u) return null;
+    let mm = /(?:y\.)?music\.163\.com\/(?:m\/)?(playlist|song|album)\/(\d+)/i.exec(u) || /(playlist|song|album)\/(\d{3,})/i.exec(u);
+    if (mm) return { type: mm[1].toLowerCase(), id: mm[2] };
+    mm = /(playlist|song|album)(?:[/?#][^\s"'<>]{0,200}?)?[?&]id=(\d+)/i.exec(u) || /(playlist|song|album)\?id=(\d+)/i.exec(u);
+    if (mm) return { type: mm[1].toLowerCase(), id: mm[2] };
+    mm = /music\.163\.com[^"'\s<>]*?[?&]id=(\d+)/i.exec(u);
+    if (mm) return { type: 'playlist', id: mm[1] };
+    return null;
+  };
+  if (m) { const t = check(m[1]); if (t) return t; }
+  // 依次优先 playlist > album > song，降低页面里其他链接干扰
+  for (const type of ['playlist', 'album', 'song']) {
+    const re = new RegExp('(?:' + type + ')(?:[/?#][^\\s"\'<>]{0,200}?)?[?&]id=(\\d+)', 'i');
+    const mm = re.exec(s);
+    if (mm) return { type: type, id: mm[1] };
+  }
+  return null;
+}
+function extractHtmlTitle(html) {
+  const m = /<title[^>]*>([^<]{1,120})<\/title>/i.exec(String(html || '')) || /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']{1,120})/i.exec(String(html || ''));
+  if (!m) return '';
+  return cleanText(decodeEntities ? decodeEntities(m[1]) : m[1]).replace(/\s*[-_|｜]\s*网易云音乐.*$/i, '').replace(/^[《"“”\s]+|[》"“”\s]+$/g, '');
+}
+const SHORT_LINK_PROVIDERS = [
+  { name: 'microlink', kind: 'json', url: u => 'https://api.microlink.io/?url=' + encodeURIComponent(u),
+    pick: j => ({ url: (j && j.data && (j.data.url || j.data.final_url)) || '', title: (j && j.data && j.data.title) || '', html: '' }) },
+  { name: 'allorigins', kind: 'json', url: u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u),
+    pick: j => ({ url: (j && j.status && (j.status.url || j.status.redirect || j.status.response_url)) || '', title: '', html: (j && j.contents) || '' }) },
+  { name: 'codetabs', kind: 'text', url: u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+    pick: t => ({ url: '', title: '', html: t || '' }) },
+  { name: 'jina', kind: 'text', url: u => 'https://r.jina.ai/' + u,
+    pick: t => ({ url: '', title: '', html: t || '' }) },
+  { name: 'jsonlink', kind: 'json', url: u => 'https://jsonlink.io/api/extract?url=' + encodeURIComponent(u),
+    pick: j => ({ url: (j && (j.url || (j.data && j.data.url))) || '', title: (j && (j.title || (j.data && j.data.title))) || '', html: JSON.stringify(j || {}) }) }
+];
+async function resolveNeteaseShortUrl(shortUrl) {
+  const LS_KEY = 'shiyin_shortlink_cache_v2';
+  try {
+    const cache = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {};
+    const hit = cache[shortUrl];
+    if (hit && hit.url && hit.target && hit.target.id && Date.now() - (hit.at || 0) < 7 * 86400000) return hit;
+  } catch (e) {}
+  const attempt = async (pr) => {
+    const res = await fetchWithTimeout(pr.url(shortUrl), { headers: { Accept: pr.kind === 'json' ? 'application/json' : 'text/plain' }, credentials: 'omit' }, 7500);
+    if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+    let got;
+    if (pr.kind === 'json') {
+      const j = await res.json();
+      got = pr.pick(j);
+      if ((!got.url || !got.title) && j) {
+        // 有些接口把最终链接放在其他字段里，直接扫一遍 JSON 文本
+        const raw = JSON.stringify(j);
+        if (!got.url) {
+          const fm = /"(?:url|final_url|finalUrl|redirect_url|responseUrl)"\s*:\s*"([^"]{4,300})"/i.exec(raw);
+          if (fm) got.url = fm[1].replace(/\\\//g, '/');
+        }
+        if (!got.title) { const tm = /"title"\s*:\s*"([^"]{1,120})"/i.exec(raw); if (tm) got.title = tm[1]; }
+        if (!got.html) got.html = raw;
+      }
+    } else {
+      got = pr.pick(await res.text());
+    }
+    let target = null;
+    if (got.url) target = neteaseTargetFromLooseText(got.url);
+    if (!target && got.html) target = neteaseTargetFromLooseText(got.html);
+    if (!target || !target.id) throw new Error('没有识别到歌单 ID');
+    const title = cleanText(String(got.title || extractHtmlTitle(got.html) || '')).replace(/^[《"“”\s]+|[》"“”\s]+$/g, '');
+    return { url: 'https://music.163.com/' + target.type + '?id=' + target.id, title: title, target: target, at: Date.now() };
+  };
+  const result = await new Promise((resolve, reject) => {
+    let pending = SHORT_LINK_PROVIDERS.length, settled = false, lastErr = '';
+    SHORT_LINK_PROVIDERS.forEach(pr => {
+      attempt(pr).then(r => {
+        if (settled) return;
+        settled = true;
+        resolve(r);
+      }).catch(e => {
+        lastErr = (e && e.message) || lastErr;
+      }).finally(() => {
+        pending--;
+        if (pending <= 0 && !settled) reject(new Error(lastErr || '短链解析失败'));
+      });
+    });
+  });
+  try {
+    const cache = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {};
+    cache[shortUrl] = result;
+    const keys = Object.keys(cache);
+    if (keys.length > 30) keys.sort((a, b) => (cache[a].at || 0) - (cache[b].at || 0)).slice(0, keys.length - 30).forEach(k => delete cache[k]);
+    localStorage.setItem(LS_KEY, JSON.stringify(cache));
+  } catch (e) {}
+  return result;
+}
 async function resolveNetEaseLinks(text) {
   const urls = extractNeteaseUrls(text);
-  const result = { items: [], source: '', playlistName: '', shortLinks: [], error: '' };
-  const nm = /分享歌单\s*[:：]\s*《?([^\n《》]{1,60}?)》?\s*(?=https?:|[@(（\[]|$)/i.exec(text) || /《([^《》]{1,60})》\s*https?:\/\/163cn\.tv/i.exec(text);
-  if (nm) result.playlistName = cleanText(nm[1]);
+  const result = { items: [], source: '', playlistName: '', shortLinks: [], error: '', shortError: '', totalCount: 0 };
+  const nm = /分享.{0,6}歌单\s*[:：]?\s*[《"“「『]?([^《》"“”」』\n]{1,60}?)[》"“”」』]?\s*(?=https?:|[@(（\[:]|$)/i.exec(text) || /《([^《》]{1,60})》\s*https?:\/\/163cn\.tv/i.exec(text);
+  if (nm) result.playlistName = cleanText(nm[1]).replace(/^[“”"'《》\s]+|[“”"'《》\s]+$/g, '');
   for (const u of urls) {
-    const t = neteaseTargetFromUrl(u);
+    let t = neteaseTargetFromUrl(u);
     if (!t) continue;
-    if (t.type === 'short') { result.shortLinks.push(u); continue; }
+    if (t.type === 'short') {
+      try {
+        const r = await resolveNeteaseShortUrl(u);
+        if (r.title && !result.playlistName) result.playlistName = r.title;
+        const tu = (r.target && r.target.id) ? r.target : neteaseTargetFromUrl(r.url);
+        if (!tu || !tu.id) {
+          if (/scanlogin|st\/platform/i.test(r.url || '')) {
+            result.shortLinks.push(u);
+            result.shortError = '扫码页';
+          } else {
+            result.shortLinks.push(u);
+            result.shortError = '短链打开的页面里没有歌单/歌曲 ID';
+          }
+          continue;
+        }
+        t = tu;
+      } catch (e) {
+        result.shortLinks.push(u);
+        result.shortError = (e && e.message) || '短链解析失败';
+        continue;
+      }
+    }
     try {
       const items = await fetchMeting(t.type, t.id);
       if (items.length) {
+        result.totalCount += items.length;
         result.items = result.items.concat(items);
         if (!result.source) result.source = t.type === 'playlist' ? '网易云歌单' : (t.type === 'song' ? '网易云单曲' : '网易云专辑');
       }
@@ -4943,7 +5143,7 @@ async function resolveNetEaseLinks(text) {
   }
   const seen = new Set(), ded = [];
   result.items.forEach(it => { const k = trackKey(it.title, it.artist); if (!seen.has(k)) { seen.add(k); ded.push(it); } });
-  result.items = ded.slice(0, 80);
+  result.items = ded.slice(0, 1000);
   return result;
 }
 function parseImportText(text) {
@@ -4980,10 +5180,11 @@ function parseImportText(text) {
     if (!line) continue;
     if (/^https?:\/\//i.test(line)) { urlsSkipped++; continue; }
     if (line.charAt(0) === '#' && line.indexOf('《') < 0) continue;
-    if (/^分享(歌单|专辑)/.test(line)) continue;
+    if (/^分享/.test(line) && (/163cn\.tv|music\.163\.com|网易云|歌单|专辑|的单曲/i.test(line))) continue;
     // 去掉分享尾缀、平台水印和链接
     line = line.replace(/https?:\/\/\S+/gi, ' ').replace(/[\(（\[]\s*来自\s*@?\s*网易云音乐\s*[\)）\]]/gi, ' ').replace(/\s+/g, ' ').trim();
     if (!line) continue;
+    if (/^分享/.test(line) || /^(?:歌单|专辑)\s*[:：]|来自\s*@?网易云|网易云音乐/i.test(line)) continue;
     let title = '', artist = '';
     const book = /《([^《》]{1,80})》/.exec(line);
     if (book) {
@@ -5033,10 +5234,9 @@ function importSourcePool(mode) {
     selected.forEach(add);
     if (pool.length) return pool;
   }
-  // 全音源：QQ / 酷狗 / 酷我 + 插件包里所有验证可用的音源 + 已启用的导入插件
+  // 全音源：QQ / 酷狗 / 酷我 + 插件包里全部可搜索音源 + 已启用的导入插件
   ['qq', 'kg', 'kw'].forEach(id => add(state.plugins.get(id)));
-  ['imp_pk_kw_nx', 'imp_pk_kw_th', 'imp_pk_kw_yun'].forEach(id => add(state.plugins.get(id)));
-  state.plugins.forEach(p => { if (p && (p.packStatus === 'ok' || p.imported)) add(p); });
+  state.plugins.forEach(p => { if (p && (p.pack || p.imported)) add(p); });
   selected.forEach(add);
   return pool;
 }
@@ -5080,11 +5280,35 @@ function scoreMatch(track, item) {
   }
   return s;
 }
-async function searchImportOnce(query, sources) {
-  const jobs = sources.map(p => searchOnePlugin(p, query, 1, 8, p.builtin ? 4500 : 4200));
-  const results = await Promise.all(jobs);
-  const lists = results.map(r => (r && r.items) || []);
-  return mergeTrackLists(lists);
+function searchImportCandidate(query, candidate, sources) {
+  return new Promise(resolve => {
+    let pending = sources.length, settled = false, best = null, bestScore = -1;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve(best && bestScore >= 45 ? best : null);
+    };
+    if (!pending) { finish(); return; }
+    sources.forEach(p => {
+      let pr;
+      try { pr = searchOnePlugin(p, query, 1, 8, p.builtin ? 4200 : 3500); } catch (e) { pr = Promise.resolve({ items: [] }); }
+      pr.then(r => {
+        if (settled) return;
+        const items = (r && r.items) || [];
+        for (const t of items) {
+          const sc = scoreMatch(t, candidate);
+          if (sc > bestScore) { bestScore = sc; best = t; }
+        }
+        pending--;
+        if (best && bestScore >= 60) { settled = true; resolve(best); return; }
+        if (pending <= 0) finish();
+      }).catch(() => {
+        if (settled) return;
+        pending--;
+        if (pending <= 0) finish();
+      });
+    });
+  });
 }
 async function searchForImport(item, sources) {
   const pool = (sources && sources.length) ? sources : importSourcePool('all');
@@ -5092,11 +5316,9 @@ async function searchForImport(item, sources) {
   for (const cand of candidates) {
     const query = (cand.title + ' ' + (cand.artist || '')).trim();
     if (!query) continue;
-    let merged = [];
-    try { merged = await searchImportOnce(query, pool); } catch (e) { merged = []; }
-    let best = null, bs = -1;
-    merged.forEach(t => { const s = scoreMatch(t, cand); if (s > bs) { bs = s; best = t; } });
-    if (best && bs >= 45) return best;
+    let best = null;
+    try { best = await searchImportCandidate(query, cand, pool); } catch (e) { best = null; }
+    if (best) return best;
   }
   return null;
 }
@@ -5107,101 +5329,169 @@ async function runNetImport() {
   if (btn) { btn.disabled = true; btn.textContent = '正在读取…'; }
   if (prog) prog.classList.add('show');
   if (bar) bar.style.width = '8%';
+  if (/https?:\/\//i.test(text)) setSummary('正在解析网易云链接（短链会自动展开成歌单）…');
+  else setSummary('正在识别歌名…');
 
-  // 1) 解析网易云链接（歌单 / 单曲 / 专辑）
-  let link = { items: [], source: '', playlistName: '', shortLinks: [], error: '' };
+  // 1) 解析网易云链接（歌单 / 单曲 / 专辑；包含 163cn.tv 短链）
+  let link = { items: [], source: '', playlistName: '', shortLinks: [], error: '', shortError: '', totalCount: 0 };
   try { link = await resolveNetEaseLinks(text); } catch (e) { link.error = (e && e.message) || '链接解析失败'; }
 
   // 2) 解析文本歌名
   const parsed = parseImportText(text);
 
-  // 合并：链接曲目在前，文本曲目在后，按「歌名+歌手」去重
-  const seenKey = new Set();
-  const allItems = [];
-  link.items.concat(parsed.items).forEach(it => {
+  // 链接读出来的歌（带 songId）直接写入歌单；文字歌名才需要逐首匹配
+  const directItems = [];
+  const matchItems = [], seenMatch = new Set();
+  const addMatch = (it) => {
+    if (!it || !it.title) return;
     const k = trackKey(it.title, it.artist);
-    if (seenKey.has(k)) return;
-    seenKey.add(k); allItems.push(it);
-  });
-  const truncated = parsed.truncated || allItems.length > 80;
-  if (allItems.length > 80) allItems.length = 80;
+    if (seenMatch.has(k)) return;
+    seenMatch.add(k); matchItems.push(it);
+  };
+  link.items.forEach(it => { if (it && it.songId) directItems.push(it); else addMatch(it); });
+  parsed.items.forEach(addMatch);
+  const matchTruncated = matchItems.length > 80;
+  if (matchItems.length > 80) matchItems.length = 80;
 
-  if (!allItems.length) {
+  if (!directItems.length && !matchItems.length) {
     if (btn) { btn.disabled = false; btn.textContent = '开始匹配并导入'; }
     if (prog) prog.classList.remove('show');
     if (link.shortLinks.length) {
-      setSummary('<b>这个链接是网易云「车机 / 互联」短链，浏览器里打不开。</b>它跳去的是设备扫码登录页，拿不到歌单内容，所以 0 首。换一种方式：<br>① 重新分享时选带 <b>music.163.com/playlist?id=…</b> 的普通链接；<br>② 或点进歌单，把里面的「歌名 - 歌手」列表整段复制粘贴进来。' + (link.playlistName ? '<br>已识别到歌单名：<b>' + esc(link.playlistName) + '</b>' : ''));
-      toast('这是车机/互联短链，网页打不开，请换普通链接或直接粘贴歌名', 4400);
+      const isScan = /扫码/.test(link.shortError || '');
+      if (isScan) {
+        setSummary('<b>这个短链打开的是网易云设备扫码登录页，浏览器拿不到歌单内容。</b>换一种方式：<br>① 在网易云里重新分享这个歌单，复制带 <b>music.163.com/playlist?id=…</b> 的普通链接；<br>② 或点进歌单，把里面的「歌名 - 歌手」列表整段复制粘贴进来。' + (link.playlistName ? '<br>已识别到歌单名：<b>' + esc(link.playlistName) + '</b>' : ''));
+        toast('这个短链是扫码页，网页读不了，请换普通链接或粘贴歌名', 4400);
+      } else {
+        setSummary('<b>短链解析失败' + (link.shortError ? '：' + esc(link.shortError) : '') + '。</b>解析服务可能被限流，请再点一次「再次导入」重试；也可以直接粘贴歌单里的「歌名 - 歌手」文字。' + (link.playlistName ? '<br>已识别到歌单名：<b>' + esc(link.playlistName) + '</b>' : ''));
+        toast('短链解析失败了，请再点一次重试，或粘贴歌名文字', 4000);
+      }
     } else if (link.error) {
-      setSummary('<b>' + esc(link.error) + '。</b> 纯网页里不能直接跨域抓取网易云歌单，请复制歌单文字、分享文案，或选择 txt / JSON 文件。');
-      toast('链接读取失败，请粘贴歌名文字', 3400);
+      setSummary('<b>' + esc(link.error) + '。</b> 可以稍后重试，或复制歌单文字、分享文案，选择 txt / JSON 文件导入。');
+      toast('歌单读取失败，请稍后重试或粘贴歌名文字', 3400);
     } else {
-      setSummary('<b>没有识别到歌名。</b>' + (parsed.urlsSkipped ? ' 检测到的是歌单 / 歌曲链接；网页不能直接打开网易云歌单链接。请复制歌单文字或分享文案再粘贴。' : ' 请每行写一首，例如：晴天 - 周杰伦（也支持写反、分享文案或 txt / JSON 文件）。'));
+      setSummary('<b>没有识别到歌名。</b>' + (parsed.urlsSkipped ? ' 检测到的是链接但没有读到歌单内容，请确认歌单是公开的，或复制歌单文字再粘贴。' : ' 请每行写一首，例如：晴天 - 周杰伦（也支持写反、分享文案或 txt / JSON 文件）。'));
       if (parsed.urlsSkipped) toast('请粘贴歌名文字或分享文案', 3200);
     }
     return;
   }
 
-  const sel = $('#importMatchMode');
-  let mode = sel ? sel.value : (state.settings.importMatchMode || 'all');
-  if (mode !== 'selected') mode = 'all';
-  state.settings.importMatchMode = mode; saveSettings();
-  let sources = importSourcePool(mode);
-  if (!sources.length) { mode = 'all'; sources = importSourcePool('all'); }
-  if (!sources.length) {
-    setSummary('<b>没有可用的匹配音源。</b> 请先在「搜索音源」里至少勾选一个可用音源，再回来重试。');
-    toast('没有可用音源，请先勾选搜索音源', 3200);
-    return;
-  }
-  const modeLabel = (mode === 'all' ? '全音源' : '当前已选音源') + `（${sources.length} 个）`;
-  if (btn) { btn.disabled = true; btn.textContent = '正在匹配…'; }
-  if (prog) prog.classList.add('show');
-  if (bar) bar.style.width = '15%';
-  const linkNote = link.items.length ? ' 已从' + (link.source || '网易云链接') + (link.playlistName ? '《' + link.playlistName + '》' : '') + '读出 ' + link.items.length + ' 首' : '';
-  setSummary(`识别到 <b>${allItems.length}</b> 首歌${linkNote}${parsed.urlsSkipped ? '；忽略了 ' + parsed.urlsSkipped + ' 条链接' : ''}${truncated ? '；超过 80 首的部分已截断' : ''}。使用 ${esc(modeLabel)} 逐首匹配…`);
-  const matched = [], failed = [];
-  let done = 0;
-  const concurrency = 4;
-  let cursor = 0;
-  async function worker() {
-    while (cursor < allItems.length) {
-      const idx = cursor++;
-      const item = allItems[idx];
-      let track = null;
-      try { track = await searchForImport(item, sources); } catch (e) { track = null; }
-      if (track) matched.push({ track: track, item: item }); else failed.push(item);
-      done++;
-      if (bar) bar.style.width = Math.round(15 + done / allItems.length * 85) + '%';
-      if (sum) sum.innerHTML = `正在匹配 <b>${done}/${allItems.length}</b> · 成功 ${matched.length} 首${failed.length ? ' · 未匹配 ' + failed.length + ' 首' : ''} <span style="opacity:.65">${esc(modeLabel)}</span>`;
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(concurrency, allItems.length) }).map(worker));
   const id = 'netease-import';
   let pl = state.playlists.get(id);
   if (!pl) pl = { id: id, name: '网易云导入', source: 'netease', tracks: [], createdAt: Date.now(), updatedAt: Date.now() };
   const existing = new Set((pl.tracks || []).map(t => t.uid));
-  let added = 0;
-  matched.forEach(x => {
-    if (!existing.has(x.track.uid)) {
-      const snap = snapshotTrack(x.track);
-      snap.sourceItem = { title: x.item.title, artist: x.item.artist || '' };
+  let directAdded = 0, directDup = 0;
+
+  // 3) 网易云链接歌曲：直接用 Meting 歌曲 id 写入歌单（不逐首搜索，1000 首也能一次导入）
+  if (directItems.length) {
+    if (btn) btn.textContent = '正在写入歌单…';
+    if (bar) bar.style.width = '35%';
+    setSummary(`已读取 <b>${directItems.length}</b> 首${link.playlistName ? '《' + esc(link.playlistName) + '》' : ''}，正在写入「网易云导入」…`);
+    directItems.forEach(it => {
+      const title = it.title, artist = it.artist || '未知歌手';
+      const uid = makeUid(title, artist);
+      if (existing.has(uid)) { directDup++; return; }
+      const artwork = it.artwork || '';
+      const sid = String(it.songId);
+      const raw = {
+        metingUrl: it.metingUrl || ('https://api.injahow.cn/meting/?server=netease&type=url&id=' + encodeURIComponent(sid)),
+        lrcUrl: it.lrcUrl || ('https://api.injahow.cn/meting/?server=netease&type=lrc&id=' + encodeURIComponent(sid)),
+        pic: artwork
+      };
+      const track = {
+        uid: uid, title: title, artist: artist, album: '', artwork: artwork, duration: 0, source: 'meting',
+        offers: [{ source: 'meting', id: sid, title: title, artist: artist, album: '', artwork: artwork, duration: 0, pluginId: '', raw: raw }]
+      };
+      const snap = snapshotTrack(track);
+      snap.sourceItem = { title: title, artist: artist };
       pl.tracks.push(snap);
-      existing.add(snap.uid); added++;
+      existing.add(uid);
+      directAdded++;
+    });
+    if (directAdded > 0) {
+      pl.updatedAt = Date.now();
+      state.playlists.set(id, pl);
+      try { await dbPut('playlists', pl); } catch (e) { toast('保存歌单失败：本地存储不可用'); }
     }
-  });
-  if (added > 0) {
-    pl.updatedAt = Date.now();
-    state.playlists.set(id, pl);
-    try { await dbPut('playlists', pl); } catch (e) { toast('保存歌单失败：本地存储不可用'); }
   }
+
+  // 4) 文字歌名 / 无法直连的链接：逐首匹配
+  const matched = [], failed = [];
+  let matchedAdded = 0, modeLabel = '';
+  if (matchItems.length) {
+    const sel = $('#importMatchMode');
+    let mode = sel ? sel.value : (state.settings.importMatchMode || 'all');
+    if (mode !== 'selected') mode = 'all';
+    state.settings.importMatchMode = mode; saveSettings();
+    let sources = importSourcePool(mode);
+    if (!sources.length) { mode = 'all'; sources = importSourcePool('all'); }
+    if (!sources.length) {
+      setSummary('<b>没有可用的匹配音源。</b> 请先在「搜索音源」里至少勾选一个可用音源，再回来重试。');
+      toast('没有可用音源，请先勾选搜索音源', 3200);
+      if (btn) { btn.disabled = false; btn.textContent = '再次导入'; }
+      return;
+    }
+    modeLabel = (mode === 'all' ? '全音源' : '当前已选音源') + '（' + sources.length + ' 个）';
+    if (btn) btn.textContent = '正在匹配…';
+    if (bar) bar.style.width = '45%';
+    if (sum) sum.innerHTML = `识别到 <b>${matchItems.length}</b> 首文字歌曲${matchTruncated ? '（单次先匹配前 80 首）' : ''}，使用 ${esc(modeLabel)} 逐首匹配…`;
+    let done = 0;
+    const concurrency = 6;
+    let cursor = 0;
+    async function worker() {
+      while (cursor < matchItems.length) {
+        const idx = cursor++;
+        const item = matchItems[idx];
+        let track = null;
+        try { track = await searchForImport(item, sources); } catch (e) { track = null; }
+        if (track) matched.push({ track: track, item: item }); else failed.push(item);
+        done++;
+        if (bar) bar.style.width = Math.round(45 + done / matchItems.length * 50) + '%';
+        if (sum) sum.innerHTML = `正在匹配 <b>${done}/${matchItems.length}</b> · 成功 ${matched.length} 首${failed.length ? ' · 未匹配 ' + failed.length + ' 首' : ''} <span style="opacity:.65">${esc(modeLabel)}</span>`;
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(concurrency, matchItems.length) }).map(worker));
+    matched.forEach(x => {
+      if (!existing.has(x.track.uid)) {
+        const snap = snapshotTrack(x.track);
+        snap.sourceItem = { title: x.item.title, artist: x.item.artist || '' };
+        pl.tracks.push(snap);
+        existing.add(snap.uid); matchedAdded++;
+      }
+    });
+    if (matchedAdded > 0) {
+      pl.updatedAt = Date.now();
+      state.playlists.set(id, pl);
+      try { await dbPut('playlists', pl); } catch (e) { toast('保存歌单失败：本地存储不可用'); }
+    }
+  }
+
   if (btn) { btn.disabled = false; btn.textContent = '再次导入'; }
-  const failList = failed.slice(0, 8).map(x => '《' + esc(x.title) + '》' + (x.artist ? ' - ' + esc(x.artist) : '')).join('、');
-  setSummary(`<b>匹配到 ${matched.length} 首，成功新增 ${added} 首</b>（${esc(modeLabel)}）。${matched.length > added ? ` 另外 ${matched.length - added} 首已经在「网易云导入」歌单里，没有重复添加。` : ''}${failed.length ? ' 未匹配 ' + failed.length + ' 首：' + failList + (failed.length > 8 ? ' 等' : '') + '。' : ''}${parsed.urlsSkipped ? ' 已忽略 ' + parsed.urlsSkipped + ' 条链接。' : ''}<div style="margin-top:9px"><button class="btn btn-primary btn-sm" type="button" data-open-playlist="netease-import" data-close-after-open="1">打开「网易云导入」歌单</button></div>`);
+  if (bar) bar.style.width = '100%';
+  const totalAdded = directAdded + matchedAdded;
+  const parts = [];
+  if (directItems.length) {
+    const srcLabel = link.playlistName ? ('网易云歌单《' + esc(link.playlistName) + '》') : (link.source || '网易云链接');
+    let p = `<b>已从${srcLabel}读取 ${directItems.length} 首，成功新增 ${directAdded} 首</b>（网易云直连，已直接写入「网易云导入」，不用逐首搜索，可立即播放 / 下载 / 看歌词）`;
+    if (directDup) p += `；另有 ${directDup} 首已在歌单里，没有重复添加`;
+    if (link.totalCount > link.items.length) {
+      p += link.items.length >= 1000 ? `；歌单共 ${link.totalCount} 首，单次先读取前 1000 首` : `；歌单共 ${link.totalCount} 首，重复歌曲已去重，实际 ${link.items.length} 首`;
+    }
+    parts.push(p);
+  }
+  if (matchItems.length) {
+    const failList = failed.slice(0, 8).map(x => '《' + esc(x.title) + '》' + (x.artist ? ' - ' + esc(x.artist) : '')).join('、');
+    let p = `<b>文字歌曲匹配到 ${matched.length} 首，成功新增 ${matchedAdded} 首</b>（${esc(modeLabel)}）`;
+    if (matched.length > matchedAdded) p += `；${matched.length - matchedAdded} 首已在歌单里，没有重复添加`;
+    if (failed.length) p += `；未匹配 ${failed.length} 首：${failList}${failed.length > 8 ? ' 等' : ''}`;
+    if (matchTruncated) p += '；文字列表超过 80 首的部分已截断';
+    parts.push(p);
+  }
+  setSummary(parts.join('。<br>') + '<div style="margin-top:9px"><button class="btn btn-primary btn-sm" type="button" data-open-playlist="netease-import" data-close-after-open="1">打开「网易云导入」歌单</button></div>');
   let toastMsg;
-  if (added) toastMsg = `导入完成：新增 ${added} 首到「网易云导入」`;
-  else if (matched.length) toastMsg = `匹配到 ${matched.length} 首，但都已经在歌单里了（没有新增）`;
+  if (totalAdded) toastMsg = `导入完成：新增 ${totalAdded} 首到「网易云导入」`;
+  else if (directItems.length || matched.length) toastMsg = '歌曲都已经在歌单里了（没有新增）';
   else toastMsg = '没有匹配到歌曲，看看下面哪些歌没匹配到';
-  toast(toastMsg, 3400);
+  toast(toastMsg, 3600);
   renderMineStats();
   if (state.view === 'mine') renderMine();
 }
@@ -5311,10 +5601,9 @@ function applySourcePreset(mode) {
       state.settings.enabled[p.id] = on;
     } else if (p.pack) {
       let on;
-      if (p.unavailable) on = false;
+      if (p.unavailable || p.packStatus === 'tool' || p.packStatus === 'config') on = false;
       else if (mode === 'none') on = false;
-      else if (mode === 'all') on = (p.packStatus === 'ok' || p.packStatus === 'slow');
-      else on = !!p.packDefault;
+      else on = true;
       p.enabled = on;
       state.settings.packEnabled[p.recordId || ('pk_' + p.packKey)] = on;
     } else if (p.imported) {
@@ -5333,7 +5622,7 @@ function applySourcePreset(mode) {
   if (state.view === 'search') renderSourceFilters();
   if (state.view === 'home') refreshHomeLikeUI();
   const n = activePlugins(true).length;
-  toast(mode === 'none' ? '已清空搜索音源，点开关重新选择' : mode === 'all' ? ('已选中全部可用音源（' + n + ' 个）') : ('已恢复推荐音源（' + n + ' 个）'));
+  toast(mode === 'none' ? '已清空搜索音源，点开关重新选择' : ('已选中全部音源（' + n + ' 个）'));
   return n;
 }
 async function deletePlugin(recordId) {
