@@ -11,7 +11,14 @@
 <meta name="application-name" content="拾音">
 <meta name="format-detection" content="telephone=no">
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,notranslate">
+<meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="bingbot" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="baiduspider" content="noindex,nofollow,noarchive">
+<meta name="sogou spider" content="noindex,nofollow">
+<meta name="360spider" content="noindex,nofollow">
+<meta name="yandex" content="noindex,nofollow,noarchive">
+<meta name="applebot" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://c.y.qq.com https://u.y.qq.com https://songsearch.kugou.com https://m.kugou.com https://search.kuwo.cn https://mobi.kuwo.cn; style-src 'self' 'unsafe-inline'; img-src https: http: data: blob:; media-src https: http: data: blob:; connect-src https: http: data: blob:; font-src 'self' data:; frame-src 'self' about: data: blob:; worker-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="description" content="拾音 SHIYIN — 本地音乐盒，无广告、不存储音频，仅供个人学习交流。">
 <title>拾音 · SHIYIN</title>
@@ -739,6 +746,8 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
 .home-safe-note{margin:26px 0 8px;text-align:center;font-size:11px;line-height:1.7;color:var(--dim)}
 .home-safe-note button{font:inherit;color:var(--mint-light);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 
+.wp-up-hint{display:block;margin-top:3px;font-size:9px;opacity:.62;line-height:1.35;font-weight:400}
+
 </style>
 </head>
 <body>
@@ -764,7 +773,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
         <div class="val" id="sideCacheVal">0 MB</div>
         <small>临时缓存 · 可随时清理<br>喜欢、歌单与离线歌曲不会丢<br><span class="side-safe">无广告 · 不存储音频 · 仅供个人学习</span></small>
       </div>
-      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.5</span></div>
+      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.6</span></div>
     </div>
   </aside>
 
@@ -824,6 +833,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
             <div class="quick-actions">
               <button class="btn btn-sm" type="button" data-open-import><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>导入网易云</button>
               <button class="btn btn-sm" type="button" data-view-jump="search">去搜歌</button>
+              <button class="btn btn-sm" type="button" data-open-appearance>换壁纸</button>
               <button class="btn btn-sm" type="button" data-view-jump="mine" data-mine-tab="storage">清理缓存</button>
             </div>
           </aside>
@@ -1000,7 +1010,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
         <button class="modal-close" type="button" data-close-modal="modalImport" aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="modal-body">
-        <textarea class="import-area" id="importText" placeholder="粘贴网易云歌单链接 / 163cn.tv 分享文案，或歌名列表，例如：&#10;https://163cn.tv/xxxx（自动展开成歌单，最多 1000 首）&#10;分享林俊杰的单曲《江南》&#10;1. 晴天 - 周杰伦&#10;（文字每行一首，最多 80 首；txt / JSON 也行）"></textarea>
+        <textarea class="import-area" id="importText" placeholder="粘贴网易云歌单链接 / 163cn.tv 分享文案，或歌名列表，例如：&#10;https://163cn.tv/xxxx（自动展开成歌单，支持 3000+ 首完整歌单）&#10;分享林俊杰的单曲《江南》&#10;1. 晴天 - 周杰伦&#10;（文字每行一首，最多 80 首；txt / JSON 也行）"></textarea>
         <div class="import-tools">
           <label>匹配音源
             <select id="importMatchMode" aria-label="导入匹配音源">
@@ -1047,7 +1057,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
   <div class="modal" id="modalAppearance" aria-hidden="true">
     <div class="modal-card appearance-modal" role="dialog" aria-modal="true" aria-label="外观与壁纸">
       <div class="modal-head">
-        <div><h3>外观与壁纸</h3><p>主题颜色、背景壁纸、暗度和模糊都立即生效，只保存在这台手机上。</p></div>
+        <div><h3>外观与壁纸</h3><p>可以上传自己喜欢的照片当背景壁纸，也可以切换预设；暗度和模糊立即生效，只保存在这台手机上。</p></div>
         <button class="modal-close" type="button" data-close-modal="modalAppearance" aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="modal-body appearance-body" id="appearanceBody"></div>
@@ -1071,7 +1081,7 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
         <h4>音乐内容与版权</h4>
         <p>本工具只提供本地播放与检索能力，不存储、不上传、不分发任何音频文件；搜索、播放、下载都直接请求第三方公开接口，音频与歌词版权归各音乐平台及原作者所有。仅供个人学习、研究与技术交流使用，请于 24 小时内删除下载的文件，切勿用于商业传播；喜欢请支持正版。</p>
         <h4>关于反馈与举报</h4>
-        <p>本项目未主动做搜索引擎推广，页面已设置为不被搜索引擎收录，仅通过直接链接分享。如权利人认为某处内容不妥，可通过 GitHub 仓库 165fzs/shiyin 反馈，核实后会调整或移除相关入口。</p>
+        <p>本项目未主动做搜索引擎推广，页面已设置为不被搜索引擎收录，仅通过直接链接分享。如权利人认为某处内容不妥，可通过页面发布渠道反馈，核实后会调整或移除相关入口。</p>
       </div>
       <div class="modal-foot">
         <button class="btn btn-primary" type="button" data-close-modal="modalDisclaimer">我知道了</button>
@@ -1144,13 +1154,15 @@ he/src/he.mjs:
 <script>
 (function(){
 'use strict';
+// 防广告入侵脚本：尽早启动（函数声明在 60-boot，已提升）
+try { if (typeof installAdGuard === 'function') installAdGuard(); } catch (e) {}
 
 /* ============================================================
    拾音 SHIYIN · 纯前端本地音乐盒
    数据都保存在浏览器 / 本机 IndexedDB；不依赖任何自有后端。
    ============================================================ */
 
-const APP = { name: '拾音', en: 'SHIYIN', version: '1.2.0', dbName: 'shiyin-music-db', dbVer: 1 };
+const APP = { name: '拾音', en: 'SHIYIN', version: '1.6.0', dbName: 'shiyin-music-db', dbVer: 1 };
 const STORE_KEY = { offline: 'uid', likes: 'uid', history: 'uid', playlists: 'id', plugins: 'id', cache: 'key' };
 const STORES = Object.keys(STORE_KEY);
 const LS_SETTINGS = 'shiyin_settings_v1';
@@ -1279,7 +1291,7 @@ function applyThemeColor(hex, persist) {
 
 /* ---------- 背景壁纸 ---------- */
 const WALLPAPER_PRESETS = [
-  { id: 'aurora', name: '极光星夜', bg: 'radial-gradient(1100px 760px at 12% 6%, rgba(45,212,191,.45), transparent 62%), radial-gradient(900px 700px at 88% 12%, rgba(99,102,241,.42), transparent 62%), radial-gradient(900px 800px at 58% 108%, rgba(217,70,239,.30), transparent 64%), linear-gradient(155deg,#051416 0%,#071022 52%,#120a1e 100%)' },
+  { id: 'aurora', name: '极光星河', bg: 'radial-gradient(1100px 620px at 14% -8%, rgba(56,189,248,.26), transparent 62%), radial-gradient(900px 640px at 88% 2%, rgba(139,92,246,.24), transparent 64%), radial-gradient(1100px 720px at 42% 114%, rgba(16,185,129,.22), transparent 65%), radial-gradient(760px 560px at 96% 84%, rgba(236,72,153,.15), transparent 66%), linear-gradient(165deg,#03060c 0%,#06101d 48%,#080b16 100%)' },
   { id: 'cyber', name: '赛博霓虹', bg: 'repeating-linear-gradient(0deg, rgba(105,220,255,.055) 0 1px, transparent 1px 46px), repeating-linear-gradient(90deg, rgba(255,111,181,.05) 0 1px, transparent 1px 46px), radial-gradient(900px 640px at 15% 18%, rgba(0,229,255,.34), transparent 62%), radial-gradient(820px 640px at 86% 16%, rgba(255,72,176,.34), transparent 62%), radial-gradient(900px 700px at 50% 115%, rgba(124,58,237,.28), transparent 65%), linear-gradient(140deg,#040814 0%,#090a1d 55%,#16061c 100%)' },
   { id: 'ocean', name: '深海蓝调', bg: 'radial-gradient(1000px 700px at 20% 10%, rgba(56,189,248,.34), transparent 62%), radial-gradient(900px 760px at 82% 30%, rgba(59,130,246,.28), transparent 64%), radial-gradient(900px 700px at 50% 110%, rgba(14,116,144,.34), transparent 65%), linear-gradient(160deg,#03101c 0%,#04182b 55%,#020b14 100%)' },
   { id: 'sunset', name: '落日霞光', bg: 'radial-gradient(1000px 700px at 15% 10%, rgba(251,146,60,.40), transparent 62%), radial-gradient(900px 720px at 85% 20%, rgba(244,63,94,.34), transparent 64%), radial-gradient(900px 760px at 50% 112%, rgba(168,85,247,.32), transparent 65%), linear-gradient(155deg,#180b10 0%,#1b0f1d 50%,#0c0a18 100%)' },
@@ -2865,8 +2877,8 @@ function initAudio() {
       recordHistory(state.current).catch(() => {});
     }
     updateMediaPositionState();
-    // 心动模式预取下一批（快播完时）
-    if (state.playingHeart && state.queueIndex >= state.queue.length - 3 && !state.heartLoading) {
+    // 心动模式预取下一批（快播完前提前补充，保证一直自动播下一首）
+    if (state.playingHeart && !state.heartLoading && state.queueIndex >= Math.max(0, state.queue.length - 12)) {
       extendHeartQueue().catch(() => {});
     }
   });
@@ -2878,7 +2890,8 @@ function initAudio() {
   audio.addEventListener('durationchange', () => { updateProgressUI(); });
   audio.addEventListener('timeupdate', () => { updateProgressUI(); });
   audio.addEventListener('ended', () => {
-    if (state.loopMode === 'single') { try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (e) {} return; }
+    // 心动模式始终自动接下一首（无限续播），不受单曲循环影响
+    if (state.loopMode === 'single' && !state.playingHeart) { try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (e) {} return; }
     nextTrack(1, { auto: true });
   });
   audio.addEventListener('error', () => {
@@ -3718,10 +3731,10 @@ function renderHomeTrending() {
   if (!row) return;
   if (state.homeLoading) { row.innerHTML = skeletonCards(6); return; }
   if (!state.homeTrending.length) {
-    row.innerHTML = '<div class="empty" style="min-width:270px;text-align:left;padding:22px"><h3>今日推荐还没加载出来</h3><p>可能是网络或 Audius 免费曲库暂时不可用。你仍然可以直接搜歌，或到「我的 → 音源插件」导入更多插件。</p></div>';
+    row.innerHTML = '<div class="empty" style="min-width:270px;text-align:left;padding:22px"><h3>今日推荐还没加载出来</h3><p>可能是网络或音源暂时不可用；点上方「换一批」重试，或者直接搜歌。</p></div>';
     return;
   }
-  row.innerHTML = state.homeTrending.slice(0, 12).map((t, i) => cardHTML(t, 'homeTrend', i)).join('');
+  row.innerHTML = state.homeTrending.slice(0, 20).map((t, i) => cardHTML(t, 'homeTrend', i)).join('');
 }
 function renderHome() {
   const g = $('#greeting'); if (g) g.textContent = greetingText();
@@ -3751,22 +3764,34 @@ function renderHome() {
 async function loadHome(force) {
   if (state.homeLoaded && !force) { state.homeLoading = false; renderHomeTrending(); return; }
   state.homeLoading = true; renderHomeTrending();
+  const dayKey = dailyDateKey();
+  const cacheKey = 'home:daily:v3:' + dayKey;
   let data = null;
-  if (!force) data = await cacheGet('home:trending', 30 * 60 * 1000);
-  if (!data) {
+  if (!force) data = await cacheGet(cacheKey, 30 * 3600 * 1000);
+  if (!data || !data.length) {
     try {
-      const url = AUDIUS_API + '/tracks/trending?' + new URLSearchParams({ app_name: AUDIUS_APP, limit: '24', time: 'week' }).toString();
-      const j = await fetchJSON(url, null, 9000);
-      const seen = new Set();
-      data = [];
-      (j.data || []).forEach(t => {
-        if (!audiusUsable(t)) return;
-        const n = normalizeAudius(t);
-        if (!n.item.id || !n.streamUrl || seen.has(n.item.uid)) return;
-        seen.add(n.item.uid); data.push(n.item);
-      });
-      if (data.length) await cacheSet('home:trending', data);
+      data = await generateDailyRecommendations(force ? ('refresh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)) : '');
     } catch (e) { data = null; }
+    // 兜底：每日推荐生成失败时用 Audius 热门曲库，并同样按天打乱
+    if (!data || !data.length) {
+      try {
+        const url = AUDIUS_API + '/tracks/trending?' + new URLSearchParams({ app_name: AUDIUS_APP, limit: '40', time: 'week' }).toString();
+        const j = await fetchJSON(url, null, 9000);
+        const seen = new Set();
+        const arr = [];
+        (j.data || []).forEach(t => {
+          if (!audiusUsable(t)) return;
+          const n = normalizeAudius(t);
+          if (!n.item.id || !n.streamUrl || seen.has(n.item.uid)) return;
+          seen.add(n.item.uid); arr.push(n.item);
+        });
+        if (arr.length) {
+          const rng = makeSeededRng(dayKey + '|audius|' + (force ? Date.now() : 'daily'));
+          data = seededShuffleArray(arr, rng);
+        }
+      } catch (e) { data = null; }
+    }
+    if (data && data.length) await cacheSet(cacheKey, data);
   }
   state.homeTrending = data || [];
   state.homeLoading = false; state.homeLoaded = true;
@@ -4035,7 +4060,7 @@ function renderHeartView() {
   if (playBtn) playBtn.disabled = state.heartLoading;
   if (refreshBtn) refreshBtn.disabled = state.heartLoading;
   if (state.heartLoading) {
-    if (status) status.textContent = '正在根据你的口味挑歌…';
+    if (status) status.textContent = '正在一下子挑 100 首心动歌曲…';
     if (count) count.textContent = '';
     empty.classList.add('hidden');
     listEl.innerHTML = skeletonRows(6);
@@ -4049,8 +4074,8 @@ function renderHeartView() {
     return;
   }
   empty.classList.add('hidden');
-  if (status) status.textContent = `已为你挑好 ${state.heartQueue.length} 首 · 种子：${heartSeedLabels().slice(0, 3).join(' / ')}`;
-  if (count) count.textContent = state.heartQueue.length + ' 首';
+  if (status) status.textContent = `已为你挑好 ${state.heartQueue.length} 首 · 会自动无限续播下一首 · 种子：${heartSeedLabels().slice(0, 3).join(' / ')}`;
+  if (count) count.textContent = state.heartQueue.length + ' 首 · 无限续播';
   listEl.innerHTML = state.heartQueue.map((t, i) => rowHTML(t, 'heart', i, { reason: t.reason || '' })).join('');
   updateCardStates(); updateLikeButtons(); updateDownloadButtons();
 }
@@ -4314,7 +4339,7 @@ function renderAppearanceModal() {
     <div class="wp-grid">
       ${WALLPAPER_PRESETS.map(p => `<button class="wp-tile${curWp === p.id ? ' active' : ''}" type="button" data-wallpaper-id="${p.id}" style="background:${p.bg}" aria-pressed="${curWp === p.id}"><span>${esc(p.name)}</span></button>`).join('')}
       ${custom ? `<button class="wp-tile${curWp === 'custom' ? ' active' : ''}" type="button" data-wallpaper-id="custom" style="background-image:url('${custom.replace(/'/g, '%27')}')" aria-pressed="${curWp === 'custom'}"><span>我的壁纸</span></button>` : ''}
-      <button class="wp-tile upload" type="button" id="wpUploadBtn"><span class="plus">＋</span><span>上传自定义壁纸</span></button>
+      <button class="wp-tile upload" type="button" id="wpUploadBtn"><span class="plus">＋</span><span>上传自定义壁纸<small class="wp-up-hint">从相册选照片，自动压缩保存在本机</small></span></button>
     </div>
     ${custom ? `<div class="ap-inline-actions"><button class="btn btn-sm btn-ghost" type="button" id="wpUploadBtn2">换一张壁纸</button><button class="btn btn-sm btn-coral" type="button" id="wpRemoveCustom">删除我的壁纸</button></div>` : ''}
     <input type="file" id="wallpaperFile" accept="image/*" class="hidden">
@@ -4353,7 +4378,7 @@ async function handleWallpaperFile(file) {
       im.onerror = () => rej(new Error('图片无法解码'));
       im.src = dataUrl;
     });
-    const maxSide = 1400;
+    const maxSide = 1920;
     let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
     const scale = Math.min(1, maxSide / Math.max(w, h));
     w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
@@ -4361,7 +4386,7 @@ async function handleWallpaperFile(file) {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#050809'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
     let out = '';
-    for (const q of [0.84, 0.72, 0.6]) { out = canvas.toDataURL('image/jpeg', q); if (out.length < 1600000) break; }
+    for (const q of [0.86, 0.76, 0.64, 0.52]) { out = canvas.toDataURL('image/jpeg', q); if (out.length < 1600000) break; }
     try { localStorage.setItem(LS_WALLPAPER, out); }
     catch (e) { toast('壁纸太大，手机存储放不下，换一张小一点的照片', 3600); return; }
     state.settings.wallpaperId = 'custom';
@@ -4762,6 +4787,84 @@ async function clearOfflineSongs() {
   if (state.current) syncNowPlayingMeta();
 }
 
+/* ---------- 每日推荐（按天随机，类似网易云每日推荐） ---------- */
+function dailyDateKey() {
+  const d = new Date();
+  const p = (n) => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function makeSeededRng(seedStr) {
+  let h = 2166136261 >>> 0;
+  const str = String(seedStr || 'seed');
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function () {
+    h += 0x6D2B79F5;
+    let t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seededShuffleArray(arr, rng) {
+  const out = (arr || []).slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+  }
+  return out;
+}
+async function generateDailyRecommendations(forceSalt) {
+  const dateKey = dailyDateKey();
+  const rng = makeSeededRng(dateKey + '|daily-v2|' + (forceSalt || '0'));
+  const active = activePlugins(true).filter(p => !p.unavailable && p.packStatus !== 'tool' && p.packStatus !== 'config');
+  const reliableIds = ['qq', 'kg', 'kw', 'imp_pk_kw_nx', 'imp_pk_kw_yun', 'imp_pk_kw_th', 'imp_pk_kw_base'];
+  let sources = reliableIds.map(id => state.plugins.get(id)).filter(p => p && active.indexOf(p) >= 0);
+  sources = seededShuffleArray(sources, rng);
+  if (!sources.length) sources = active.slice(0, 5);
+  // 每天随机挑不同的情绪/风格词，再加一个常听歌手（如果有）
+  const info = heartSeedInfo();
+  const moods = seededShuffleArray(HEART_MOODS, rng).slice(0, 4);
+  const extras = seededShuffleArray(['华语热歌', '经典老歌', '欧美流行', '粤语经典', '治愈系', '轻音乐', '民谣', '电子氛围', 'R&B', '日系清新'], rng).slice(0, 1);
+  const queries = [];
+  info.artists.slice(0, 1).forEach(a => queries.push({ q: a, type: 'artist', label: a }));
+  moods.forEach(m => queries.push({ q: m, type: 'mood', label: m.split(' ')[0] }));
+  extras.forEach(x => queries.push({ q: x, type: 'mood', label: x }));
+  const jobs = [];
+  queries.slice(0, 6).forEach(item => {
+    sources.forEach(p => {
+      const timeout = p.builtin ? 6500 : 5000;
+      jobs.push(searchOnePlugin(p, item.q, 1, 25, timeout).then(res => ({ res: res, item: item })).catch(() => null));
+    });
+  });
+  const results = await Promise.all(jobs);
+  const lists = [];
+  const reasonMap = new Map();
+  results.forEach(x => {
+    if (!x || !x.res || !x.res.items || !x.res.items.length) return;
+    lists.push(x.res.items);
+    x.res.items.forEach(it => {
+      const k = trackKey(it.title, it.artist);
+      if (!reasonMap.has(k)) reasonMap.set(k, x.item.type === 'artist' ? ('因为你常听 ' + x.item.label) : ('每日推荐 · ' + x.item.label));
+    });
+  });
+  let merged = mergeTrackLists(lists).filter(t => (t.offers || []).length);
+  const junkRe = /(伴奏|KTV|片段|铃声|试听|DJ版|DJ阿卓|DJ氛围)/i;
+  const clean = merged.filter(t => !junkRe.test(t.title || ''));
+  if (clean.length >= 12) merged = clean;
+  // 尽量避开最近播放和已喜欢的歌，让每日推荐有新鲜感；不够时再放开
+  const skip = new Set();
+  state.likes.forEach(t => skip.add(trackKey(t.title, t.artist)));
+  historyTracks().slice(0, 60).forEach(t => skip.add(trackKey(t.title, t.artist)));
+  let pool = merged.filter(t => !skip.has(trackKey(t.title, t.artist)));
+  if (pool.length < 24) pool = merged;
+  const shuffled = seededShuffleArray(pool, rng);
+  return shuffled.slice(0, 36).map(t => {
+    const copy = Object.assign({}, t);
+    copy.reason = reasonMap.get(trackKey(t.title, t.artist)) || '每日推荐';
+    return copy;
+  });
+}
+
 /* ---------- 心动模式 ---------- */
 function heartSeedInfo() {
   const scores = {};
@@ -4774,15 +4877,15 @@ function heartSeedInfo() {
   historyTracks().slice(0, 40).forEach(t => add(t.artist, 1));
   const topArtists = Object.keys(scores).sort((a, b) => scores[b] - scores[a]).slice(0, 3);
   const labels = topArtists.slice(0, 4);
-  const moods = arrShuffle(HEART_MOODS).slice(0, Math.max(1, 4 - topArtists.length));
+  const moods = arrShuffle(HEART_MOODS).slice(0, Math.max(2, 5 - topArtists.length));
   if (labels.length < 4) moods.forEach(m => { const short = m.split(' ')[0]; if (labels.indexOf(short) < 0) labels.push(short); });
   return { artists: topArtists, moods: moods, labels: labels.length ? labels : HEART_DEFAULT_LABELS.slice() };
 }
 function heartQueries(info) {
   const queries = [];
   info.artists.slice(0, 2).forEach(a => queries.push({ q: a, type: 'artist', label: a }));
-  info.moods.slice(0, 2).forEach(m => queries.push({ q: m, type: 'mood', label: m.split(' ')[0] }));
-  if (!queries.length) HEART_DEFAULT_LABELS.slice(0, 3).forEach(l => queries.push({ q: l, type: 'mood', label: l }));
+  info.moods.slice(0, info.artists.length ? 4 : 5).forEach(m => queries.push({ q: m, type: 'mood', label: m.split(' ')[0] }));
+  if (!queries.length) HEART_DEFAULT_LABELS.slice(0, 4).forEach(l => queries.push({ q: l, type: 'mood', label: l }));
   return queries;
 }
 function heartExcludeKeys(extra) {
@@ -4798,11 +4901,13 @@ async function generateHeartTracks(excludeKeys, limit, appendMode) {
   const lists = [];
   const reasonByKey = new Map();
   if (sources.length) {
+    const reliableIds = { qq: 1, kg: 1, kw: 1, imp_pk_kw_nx: 1, imp_pk_kw_yun: 1, imp_pk_kw_th: 1, imp_pk_kw_base: 1 };
     const jobs = [];
     queries.forEach(item => {
       sources.forEach(p => {
-        const per = p.id === 'audius' ? 6 : 8;
-        jobs.push(searchOnePlugin(p, item.q, 1, per, 4000).then(res => ({ res: res, item: item })).catch(() => null));
+        const per = p.id === 'audius' ? 6 : (reliableIds[p.id] ? 25 : 8);
+        const timeout = p.packStatus === 'limited' ? 3200 : (p.builtin ? 6000 : 5200);
+        jobs.push(searchOnePlugin(p, item.q, 1, per, timeout).then(res => ({ res: res, item: item })).catch(() => null));
       });
     });
     const results = await Promise.all(jobs);
@@ -4822,7 +4927,7 @@ async function generateHeartTracks(excludeKeys, limit, appendMode) {
   const clean = merged.filter(t => !junkRe.test(t.title || ''));
   if (clean.length >= Math.min(limit, 8)) merged = clean;
   let filtered = merged.filter(t => !excludeKeys.has(trackKey(t.title, t.artist)));
-  if (filtered.length < Math.min(limit, 8)) filtered = merged;
+  if (filtered.length < limit) filtered = merged;
   const heartScore = (t) => {
     const srcs = new Set((t.offers || []).map(o => o.source));
     let s = 0;
@@ -4870,7 +4975,7 @@ async function buildHeartBatch() {
   renderHeartView(); renderHeartSeedsUI();
   try {
     const exclude = heartExcludeKeys();
-    const res = await generateHeartTracks(exclude, 24);
+    const res = await generateHeartTracks(exclude, 100);
     if (epoch !== state.heartEpoch) {
       state.heartLoading = false;
       if (state.view === 'heart') scheduleHeartPreview();
@@ -4906,7 +5011,7 @@ async function extendHeartQueue() {
   try {
     const existing = new Set(state.heartQueue.map(t => trackKey(t.title, t.artist)));
     const exclude = heartExcludeKeys(existing);
-    const res = await generateHeartTracks(exclude, 10);
+    const res = await generateHeartTracks(exclude, 40);
     if (res.tracks.length) {
       state.heartQueue = state.heartQueue.concat(res.tracks);
       if (state.queue && state.queue.length) state.queue = state.queue.concat(res.tracks);
@@ -5001,6 +5106,57 @@ async function fetchMeting(kind, id) {
     }
   }
   throw new Error(lastErr || '无法访问歌单接口');
+}
+const NETEASE_FULL_API_BASES = [
+  'https://api.7boe.top',
+  'https://neteasecloudmusicapi.vercel.app'
+];
+function neteaseSongDetailToItem(s) {
+  const id = String((s && s.id) || '');
+  if (!id) return null;
+  const title = cleanText((s && (s.name || s.title)) || '');
+  if (!title) return null;
+  const ar = (s && (s.ar || s.artists)) || [];
+  const artist = cleanText(ar.map(a => (a && a.name) || '').filter(Boolean).join(' / ')) || '未知歌手';
+  const al = (s && (s.al || s.album)) || {};
+  const artwork = String(al.picUrl || s.picUrl || '');
+  const dur = toSec(s.dt || s.duration || 0);
+  return {
+    title: title, artist: artist, songId: id, artwork: artwork, duration: dur,
+    metingUrl: 'https://api.injahow.cn/meting/?server=netease&type=url&id=' + encodeURIComponent(id),
+    lrcUrl: 'https://api.injahow.cn/meting/?server=netease&type=lrc&id=' + encodeURIComponent(id)
+  };
+}
+async function fetchNeteaseFullPlaylist(id) {
+  let lastErr = '';
+  for (const base of NETEASE_FULL_API_BASES) {
+    try {
+      const d = await fetchJSON(base + '/playlist/detail?id=' + encodeURIComponent(id), null, 15000);
+      const pl = (d && d.playlist) || null;
+      if (!pl) { lastErr = '歌单详情为空'; continue; }
+      const count = Number(pl.trackCount || (pl.trackIds && pl.trackIds.length) || 0);
+      const name = cleanText(pl.name || '');
+      // 每页最多 1000 首，并发拉取全部分页（3000+ 首也能一次读完）
+      const offsets = [];
+      const maxCount = count > 0 ? Math.min(count, 10000) : 1000;
+      for (let off = 0; off < maxCount; off += 1000) offsets.push(off);
+      if (!offsets.length) offsets.push(0);
+      const pageResults = await Promise.all(offsets.map(async off => {
+        try {
+          const r = await fetchJSON(base + '/playlist/track/all?id=' + encodeURIComponent(id) + '&limit=1000&offset=' + off, null, 25000);
+          return Array.isArray(r && r.songs) ? r.songs : [];
+        } catch (e) { return []; }
+      }));
+      const songs = [];
+      pageResults.forEach(arr => songs.push.apply(songs, arr));
+      const items = songs.map(neteaseSongDetailToItem).filter(Boolean);
+      if (items.length) return { items: items, totalCount: count || items.length, name: name };
+      lastErr = '完整歌单接口返回为空';
+    } catch (e) {
+      lastErr = (e && e.name === 'AbortError') ? '请求超时' : ((e && e.message) || '网络错误');
+    }
+  }
+  throw new Error(lastErr || '完整歌单接口不可用');
 }
 function neteaseTargetFromLooseText(text) {
   let s = String(text || '').replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/gi, '&');
@@ -5131,9 +5287,25 @@ async function resolveNetEaseLinks(text) {
       }
     }
     try {
-      const items = await fetchMeting(t.type, t.id);
+      let items = [];
+      let apiTotal = 0;
+      if (t.type === 'playlist') {
+        let full = null;
+        try { full = await fetchNeteaseFullPlaylist(t.id); } catch (e) { full = null; }
+        if (full && full.items && full.items.length) {
+          items = full.items;
+          apiTotal = full.totalCount || items.length;
+          if (full.name && !result.playlistName) result.playlistName = full.name;
+        } else {
+          items = await fetchMeting('playlist', t.id);
+          apiTotal = items.length;
+        }
+      } else {
+        items = await fetchMeting(t.type, t.id);
+        apiTotal = items.length;
+      }
       if (items.length) {
-        result.totalCount += items.length;
+        result.totalCount += apiTotal || items.length;
         result.items = result.items.concat(items);
         if (!result.source) result.source = t.type === 'playlist' ? '网易云歌单' : (t.type === 'song' ? '网易云单曲' : '网易云专辑');
       }
@@ -5142,8 +5314,11 @@ async function resolveNetEaseLinks(text) {
     }
   }
   const seen = new Set(), ded = [];
-  result.items.forEach(it => { const k = trackKey(it.title, it.artist); if (!seen.has(k)) { seen.add(k); ded.push(it); } });
-  result.items = ded.slice(0, 1000);
+  result.items.forEach(it => {
+    const k = it.songId ? ('id:' + it.songId) : trackKey(it.title, it.artist);
+    if (!seen.has(k)) { seen.add(k); ded.push(it); }
+  });
+  result.items = ded.slice(0, 10000);
   return result;
 }
 function parseImportText(text) {
@@ -5379,32 +5554,40 @@ async function runNetImport() {
   let pl = state.playlists.get(id);
   if (!pl) pl = { id: id, name: '网易云导入', source: 'netease', tracks: [], createdAt: Date.now(), updatedAt: Date.now() };
   const existing = new Set((pl.tracks || []).map(t => t.uid));
+  const existingSongIds = new Set();
+  const existingNonMetingKeys = new Set();
+  (pl.tracks || []).forEach(t => {
+    let hasMeting = false;
+    (t.offers || []).forEach(o => { if (o.source === 'meting' && o.id) { existingSongIds.add(String(o.id)); hasMeting = true; } });
+    if (!hasMeting) existingNonMetingKeys.add(trackKey(t.title || '', t.artist || ''));
+  });
   let directAdded = 0, directDup = 0;
 
-  // 3) 网易云链接歌曲：直接用 Meting 歌曲 id 写入歌单（不逐首搜索，1000 首也能一次导入）
+  // 3) 网易云链接歌曲：直接用网易云歌曲 id 写入歌单（不逐首搜索，3000+ 首也能一次导入）
   if (directItems.length) {
     if (btn) btn.textContent = '正在写入歌单…';
     if (bar) bar.style.width = '35%';
     setSummary(`已读取 <b>${directItems.length}</b> 首${link.playlistName ? '《' + esc(link.playlistName) + '》' : ''}，正在写入「网易云导入」…`);
     directItems.forEach(it => {
       const title = it.title, artist = it.artist || '未知歌手';
-      const uid = makeUid(title, artist);
-      if (existing.has(uid)) { directDup++; return; }
-      const artwork = it.artwork || '';
       const sid = String(it.songId);
+      const uid = 'mt_' + sid;
+      if (existing.has(uid) || existingSongIds.has(sid) || existingNonMetingKeys.has(trackKey(title, artist))) { directDup++; return; }
+      const artwork = it.artwork || '';
+      const duration = Number(it.duration) || 0;
       const raw = {
         metingUrl: it.metingUrl || ('https://api.injahow.cn/meting/?server=netease&type=url&id=' + encodeURIComponent(sid)),
         lrcUrl: it.lrcUrl || ('https://api.injahow.cn/meting/?server=netease&type=lrc&id=' + encodeURIComponent(sid)),
         pic: artwork
       };
       const track = {
-        uid: uid, title: title, artist: artist, album: '', artwork: artwork, duration: 0, source: 'meting',
-        offers: [{ source: 'meting', id: sid, title: title, artist: artist, album: '', artwork: artwork, duration: 0, pluginId: '', raw: raw }]
+        uid: uid, title: title, artist: artist, album: '', artwork: artwork, duration: duration, source: 'meting',
+        offers: [{ source: 'meting', id: sid, title: title, artist: artist, album: '', artwork: artwork, duration: duration, pluginId: '', raw: raw }]
       };
       const snap = snapshotTrack(track);
       snap.sourceItem = { title: title, artist: artist };
       pl.tracks.push(snap);
-      existing.add(uid);
+      existing.add(uid); existingSongIds.add(sid);
       directAdded++;
     });
     if (directAdded > 0) {
@@ -5474,7 +5657,7 @@ async function runNetImport() {
     let p = `<b>已从${srcLabel}读取 ${directItems.length} 首，成功新增 ${directAdded} 首</b>（网易云直连，已直接写入「网易云导入」，不用逐首搜索，可立即播放 / 下载 / 看歌词）`;
     if (directDup) p += `；另有 ${directDup} 首已在歌单里，没有重复添加`;
     if (link.totalCount > link.items.length) {
-      p += link.items.length >= 1000 ? `；歌单共 ${link.totalCount} 首，单次先读取前 1000 首` : `；歌单共 ${link.totalCount} 首，重复歌曲已去重，实际 ${link.items.length} 首`;
+      p += link.items.length >= 10000 ? `；歌单共 ${link.totalCount} 首，单次先读取前 10000 首` : `；歌单共 ${link.totalCount} 首，重复歌曲已去重，实际 ${link.items.length} 首`;
     }
     parts.push(p);
   }
@@ -6140,6 +6323,40 @@ function installWatermarkHider() {
 function installAdGuard() {
   if (window.__shiyrAdGuard) return;
   window.__shiyrAdGuard = true;
+  // 0) 拦截常见广告 / 统计域名请求
+  const AD_HOST_RE = /(doubleclick|googlesyndication|googleadservices|adservice\.google|adnxs|adsrvr|pubmatic|rubiconproject|taboola|outbrain|amazon-adsystem|ads-twitter|connect\.facebook\.net|hm\.baidu\.com|pos\.baidu\.com|cpro\.baidu\.com|eclick\.baidu\.com|gdt\.qq\.com|ads\.tencent\.com|pgdt\.gtimg|ad\.toutiao|ad\.snssdk|ad\.pinduoduo|ad\.alimama|tanx\.com|mmstat\.com|umeng\.com|cnzz\.com|51\.la|ads\.sina|ads\.sohu|union\.360)/i;
+  try {
+    const nativeFetch = window.fetch;
+    if (nativeFetch && !nativeFetch.__shiyrPatched) {
+      const patched = function (input) {
+        try {
+          const u = typeof input === 'string' ? input : ((input && input.url) || '');
+          if (AD_HOST_RE.test(u)) { console.warn('[拾音] 已拦截广告请求'); return Promise.reject(new Error('广告请求已被拾音拦截')); }
+        } catch (e) {}
+        return nativeFetch.apply(this, arguments);
+      };
+      patched.__shiyrPatched = true;
+      window.fetch = patched;
+    }
+  } catch (e) {}
+  try {
+    const nativeXhrOpen = XMLHttpRequest.prototype.open;
+    if (nativeXhrOpen && !nativeXhrOpen.__shiyrPatched) {
+      const patchedOpen = function (method, url) {
+        try { if (AD_HOST_RE.test(String(url || ''))) { this.__shiyrAdBlocked = true; return nativeXhrOpen.call(this, method, 'about:blank', true); } } catch (e) {}
+        return nativeXhrOpen.apply(this, arguments);
+      };
+      patchedOpen.__shiyrPatched = true;
+      XMLHttpRequest.prototype.open = patchedOpen;
+    }
+  } catch (e) {}
+  // 0.5) 防止被别的网站用 iframe 嵌入（挡住别人拿它做站中站）
+  try {
+    if (window.top !== window.self) {
+      try { window.top.location = window.self.location; }
+      catch (e) { try { document.documentElement.style.display = 'none'; } catch (err) {} }
+    }
+  } catch (e) {}
   // 1) 本项目自身不需要 window.open，外部弹窗一律拦截
   try {
     const nativeOpen = window.open;
