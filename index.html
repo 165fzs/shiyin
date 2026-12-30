@@ -748,6 +748,66 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
 
 .wp-up-hint{display:block;margin-top:3px;font-size:9px;opacity:.62;line-height:1.35;font-weight:400}
 
+/* 播放页音源/音质按钮与设置弹层 */
+.np-pill.np-set{cursor:pointer;color:var(--text);border-color:rgba(var(--line-rgb),.28);background:rgba(255,255,255,.06)}
+.np-pill.np-set:active{transform:scale(.97)}
+.np-pill-arrow{font-size:14px;line-height:1;opacity:.55;margin-left:1px}
+.np-actions{max-width:380px;margin-left:auto;margin-right:auto}
+.play-setup-modal{max-width:520px}
+.play-setup-body{padding-bottom:6px}
+.play-setup-section{margin-bottom:18px}
+.play-setup-section:last-child{margin-bottom:2px}
+.play-setup-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.play-setup-head h4{margin:0;font-size:14px;font-weight:800;color:var(--text)}
+.play-setup-head small{font-size:10.5px;color:var(--muted);text-align:right;line-height:1.4}
+.play-opt-list{display:flex;flex-direction:column;gap:7px}
+.play-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 13px;border-radius:14px;border:1px solid rgba(var(--line-rgb),.18);background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;line-height:1.35}
+.play-opt .po-main{display:flex;align-items:center;gap:9px;min-width:0}
+.play-opt .po-main > span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.play-opt .po-name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.play-opt .po-sub{font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.play-opt .po-tag{flex:none;font-size:10px;padding:3px 7px;border-radius:999px;background:rgba(var(--mint-rgb),.12);color:var(--mint-light);white-space:nowrap}
+.play-opt .po-check{flex:none;width:19px;height:19px;border-radius:50%;border:1px solid rgba(var(--line-rgb),.35);display:grid;place-items:center;font-size:11px;color:#04110d}
+.play-opt.active{border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.09)}
+.play-opt.active .po-check{background:linear-gradient(135deg,var(--mint-lighter),var(--cyan));border-color:transparent}
+.play-opt.active .po-check::after{content:"✓";font-weight:900;font-size:11px}
+.play-quality-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.play-quality-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:14px;border:1px solid rgba(var(--line-rgb),.18);background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;font-weight:650}
+.play-quality-btn small{font-size:9.5px;color:var(--muted);font-weight:400}
+.play-quality-btn.active{border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.1);color:var(--mint-light)}
+.play-setup-note{margin:11px 0 0;font-size:10.5px;line-height:1.65;color:var(--muted)}
+@media (max-width:899px){
+  .np-top{padding:calc(12px + var(--safe-t)) 16px 8px}
+  .np-body{width:calc(100% - 24px);padding-top:2px}
+  .np-cover-wrap{width:min(64vw, 40vh, 300px);margin:4px auto 14px}
+  .np-disc{border-radius:26px;font-size:64px}
+  .np-title{font-size:clamp(22px, 6vw, 30px);line-height:1.25;padding:0 4px}
+  .np-artist{font-size:14px;margin-top:7px}
+  .np-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px;max-width:332px}
+  .np-actions .np-pill{width:100%;height:40px;padding:0 10px;font-size:12.5px;gap:6px;justify-content:center}
+  .np-pill svg{width:15px;height:15px}
+  .np-lyrics{margin-top:10px;min-height:110px}
+  .lyric-line{font-size:14.5px;line-height:1.75;padding:5px 10px}
+  .lyric-line.active{font-size:17px}
+  .np-controls{width:calc(100% - 24px);padding:2px 0 calc(14px + var(--safe-b))}
+  .np-progress{gap:10px;margin-bottom:8px}
+  .np-time{font-size:11px;min-width:34px}
+  .np-buttons .icon-btn{width:46px;height:46px}
+  .np-buttons .icon-btn svg{width:22px;height:22px}
+  .np-play{width:64px;height:64px}
+  .np-play svg{width:26px;height:26px}
+}
+@media (max-width:899px) and (max-height:680px){
+  .np-cover-wrap{width:min(56vw, 36vh, 230px);margin-bottom:9px}
+  .np-title{font-size:clamp(21px, 5.6vw, 27px)}
+  .np-actions{margin-top:8px}
+  .np-lyrics{min-height:80px;margin-top:6px}
+  .lyric-line{font-size:13.5px;padding:4px 8px}
+  .lyric-line.active{font-size:15.5px}
+  .np-play{width:58px;height:58px}
+  .np-buttons .icon-btn{width:42px;height:42px}
+}
+
 </style>
 </head>
 <body>
@@ -981,7 +1041,8 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
         <div class="np-actions">
           <button class="np-pill" id="npLike" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.7 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg><span id="npLikeTxt">喜欢</span></button>
           <button class="np-pill" id="npDownload" type="button"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg><span id="npDownloadTxt">下载</span></button>
-          <span class="np-pill" id="npQuality" style="pointer-events:none"><span id="npQualityTxt">标准音质</span></span>
+          <button class="np-pill np-set" id="npSourceBtn" type="button" aria-haspopup="dialog" aria-label="选择播放音源"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span id="npSourceTxt">自动选择</span><span class="np-pill-arrow">›</span></button>
+          <button class="np-pill np-set" id="npQuality" type="button" aria-haspopup="dialog" aria-label="设置播放音质"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9m5 9V5m5 13v-7m5 7V3"/></svg><span id="npQualityTxt">高品质 320k</span><span class="np-pill-arrow">›</span></button>
         </div>
       </div>
       <div class="np-lyrics" id="npLyrics" aria-live="polite"><div class="lyric-empty">歌词会在这里滚动显示</div></div>
@@ -1064,6 +1125,20 @@ iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !
       <div class="modal-foot appearance-foot">
         <button class="btn btn-sm btn-ghost" type="button" id="appearanceReset">恢复默认</button>
         <button class="btn btn-primary" type="button" id="appearanceDone">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 播放音源与音质设置弹层 -->
+  <div class="modal" id="modalPlaySetup" aria-hidden="true">
+    <div class="modal-card play-setup-modal" role="dialog" aria-modal="true" aria-label="播放音源与音质">
+      <div class="modal-head">
+        <div><h3>播放音源与音质</h3><p>选当前歌曲优先用哪个音源播放，以及播放音质；设置只保存在这台手机上。</p></div>
+        <button class="modal-close" type="button" data-close-modal="modalPlaySetup" aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body play-setup-body" id="playSetupBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" type="button" data-close-modal="modalPlaySetup">完成</button>
       </div>
     </div>
   </div>
@@ -1185,7 +1260,8 @@ const state = {
     themeColor: '#86f5cb',
     wallpaperId: 'aurora',
     wallpaperDim: 34,
-    wallpaperBlur: 0
+    wallpaperBlur: 0,
+    playSource: 'auto'
   },
   plugins: new Map(),        // 所有可用音源（内置 + 导入）
   importedRecords: [],       // 导入插件的原始记录（用于展示/重建）
@@ -1527,6 +1603,46 @@ function dbClear(store) {
   });
 }
 
+function flushTempCacheOnExit() {
+  if (window.__shiyrExitCacheFlushed) return;
+  window.__shiyrExitCacheFlushed = true;
+  try { state.memCache.clear(); state.resolved.clear(); state.lyricMem.clear(); } catch (e) {}
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LS_CACHE_PREFIX)) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  try {
+    if (state.db) {
+      const tx = state.db.transaction('cache', 'readwrite');
+      tx.objectStore('cache').clear();
+    }
+  } catch (e) {}
+}
+async function autoClearTempCacheOnBoot() {
+  try { state.memCache.clear(); state.resolved.clear(); state.lyricMem.clear(); } catch (e) {}
+  try { await dbClear('cache'); } catch (e) {}
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LS_CACHE_PREFIX)) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem('shiyin_autoclear_pending');
+  } catch (e) {}
+  try {
+    if ('caches' in window) {
+      const names = await caches.keys();
+      for (const n of names) { if (/shiyin|sonar/i.test(n)) { await caches.delete(n); } }
+    }
+  } catch (e) {}
+  try { await refreshSideCacheLabel(); } catch (e) {}
+}
+
 /* ---------- 设置 ---------- */
 function loadSettings() {
   try {
@@ -1549,6 +1665,7 @@ function loadSettings() {
       if (raw.wallpaperId && (raw.wallpaperId === 'custom' || WALLPAPER_PRESETS.some(x => x.id === raw.wallpaperId))) state.settings.wallpaperId = raw.wallpaperId;
       if (raw.wallpaperDim != null && isFinite(Number(raw.wallpaperDim))) state.settings.wallpaperDim = Math.max(0, Math.min(85, Number(raw.wallpaperDim)));
       if (raw.wallpaperBlur != null && isFinite(Number(raw.wallpaperBlur))) state.settings.wallpaperBlur = Math.max(0, Math.min(20, Number(raw.wallpaperBlur)));
+      if (raw.playSource && typeof raw.playSource === 'string') state.settings.playSource = raw.playSource;
     }
   } catch (e) {}
 }
@@ -2038,6 +2155,7 @@ function sortOffers(offers, quality, playbackMode) {
   }
   const q = normalizeQualitySetting(quality || state.settings.quality);
   const hi = q !== 'low';
+  const pref = (state.settings && state.settings.playSource && state.settings.playSource !== 'auto') ? state.settings.playSource : '';
   const rank = (s) => {
     if (hi) {
       if (s === 'imp_pk_kw_nx') return 0;
@@ -2050,7 +2168,13 @@ function sortOffers(offers, quality, playbackMode) {
     }
     return OFFER_PRIORITY[s] == null ? 3 : OFFER_PRIORITY[s];
   };
-  offers.sort((a, b) => rank(a.source) - rank(b.source));
+  offers.sort((a, b) => {
+    if (pref) {
+      const pa = a.source === pref ? 0 : 1, pb = b.source === pref ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+    }
+    return rank(a.source) - rank(b.source);
+  });
   return offers;
 }
 function absorbIntoMerged(out, map, it) {
@@ -3127,7 +3251,7 @@ async function playTrack(track, list, index, opts) {
   loadLyricsFor(track).catch(() => {});
   let resolved;
   try {
-    resolved = await resolveTrack(track);
+    resolved = await resolveTrack(track, opts.forceResolve ? { force: true } : undefined);
   } catch (e) {
     if (token !== state.playToken) return;
     handlePlayFailure(e, token);
@@ -3417,7 +3541,8 @@ function syncNowPlayingMeta() {
     const img = $('#npImg'); img.classList.add('hidden'); img.removeAttribute('src');
     $('#npBg').style.backgroundImage = 'none';
     $('#npBadge').textContent = '本地'; $('#npBadge').className = 'badge qq';
-    $('#npQualityTxt').textContent = '标准音质';
+    $('#npQualityTxt').textContent = qualityLabel(state.settings.quality || 'standard');
+    const stEmpty = $('#npSourceTxt'); if (stEmpty) stEmpty.textContent = '音源 · 自动选择';
     $('#mini').classList.remove('show');
     return;
   }
@@ -3443,8 +3568,14 @@ function syncNowPlayingMeta() {
   const badge = $('#npBadge');
   badge.className = 'badge ' + (src === 'offline' ? 'audius' : sourceClass(src));
   badge.textContent = src === 'offline' ? '离线' : (src === 'local' ? '本地' : sourceName(src));
-  const q = state.currentResolved ? (state.currentResolved.offline ? '离线完整文件' : (state.currentResolved.source ? sourceName(state.currentResolved.source) + ' · ' + qualityLabel(state.currentResolved.quality) : qualityLabel(state.settings.quality))) : '正在找源…';
-  const qt = $('#npQualityTxt'); if (qt) qt.textContent = q;
+  const qt = $('#npQualityTxt');
+  if (qt) qt.textContent = state.currentResolved ? (state.currentResolved.offline ? '音质 · 离线文件' : ('音质 · ' + qualityLabel(state.currentResolved.quality))) : ('音质 · ' + qualityLabel(state.settings.quality));
+  const st = $('#npSourceTxt');
+  if (st) {
+    if (state.currentResolved) st.textContent = state.currentResolved.offline ? '离线文件' : sourceName(state.currentResolved.source);
+    else if (state.settings.playSource && state.settings.playSource !== 'auto') st.textContent = '音源 · 优先 ' + sourceName(state.settings.playSource);
+    else st.textContent = '音源 · 自动选择';
+  }
   $('#npLabel').textContent = state.playingHeart ? '心动模式 · 正在播放' : '正在播放 · 拾音';
   $('#mini').classList.add('show');
   updateMiniPlayer();
@@ -3496,7 +3627,9 @@ function updatePlayingUI() {
         badge.className = 'badge ' + (src === 'offline' ? 'audius' : sourceClass(src));
         badge.textContent = src === 'offline' ? '离线' : (src === 'local' ? '本地' : sourceName(src));
         const qt = $('#npQualityTxt');
-        if (qt) qt.textContent = state.currentResolved.offline ? '离线完整文件' : (sourceName(src) + ' · ' + qualityLabel(state.currentResolved.quality));
+        if (qt) qt.textContent = state.currentResolved.offline ? '音质 · 离线文件' : ('音质 · ' + qualityLabel(state.currentResolved.quality));
+        const st = $('#npSourceTxt');
+        if (st) st.textContent = '音源 · ' + (src === 'offline' ? '离线文件' : (src === 'local' ? '本地文件' : sourceName(src)));
       }
     }
   }
@@ -4417,6 +4550,92 @@ function resetAppearance() {
   toast('已恢复默认外观', 2200);
 }
 
+/* ---------- 播放页音源与音质设置 ---------- */
+function usablePlayOffers(track) {
+  const out = [], seen = new Set();
+  const offers = (track && track.offers) ? track.offers : [];
+  offers.forEach(o => {
+    if (!o || !o.source || !o.id) return;
+    if (o.source !== 'meting') {
+      const pl = state.plugins.get(o.source) || state.plugins.get('imp_' + o.source);
+      if (!pl || !isPluginEnabled(pl)) return;
+    }
+    if (seen.has(o.source)) return;
+    seen.add(o.source); out.push(o);
+  });
+  return out;
+}
+function renderPlaySetupModal() {
+  const body = $('#playSetupBody'); if (!body) return;
+  const t = state.current;
+  const curQ = normalizeQualitySetting(state.settings.quality);
+  const rawPref = state.settings.playSource || 'auto';
+  const pref = rawPref !== 'auto' ? rawPref : 'auto';
+  const resolvedSrc = (state.currentResolved && !state.currentResolved.offline && state.currentResolved.source) ? state.currentResolved.source : '';
+  const offers = usablePlayOffers(t);
+  const sourceRows = [];
+  sourceRows.push(`<button class="play-opt${pref === 'auto' ? ' active' : ''}" type="button" data-play-source="auto">
+    <span class="po-main"><span><span class="po-name">自动选择（推荐）</span><span class="po-sub">按音质和可用性自动挑，缺源自动换</span></span></span>
+    ${resolvedSrc ? `<span class="po-tag">正在播放：${esc(sourceName(resolvedSrc))}</span>` : ''}
+    <span class="po-check"></span>
+  </button>`);
+  offers.forEach(o => {
+    const sid = o.source;
+    const sub = sid === 'meting' ? '网易云歌单直连' : (o.pluginId ? 'MusicFree 插件音源' : '可用音源');
+    sourceRows.push(`<button class="play-opt${pref === sid ? ' active' : ''}" type="button" data-play-source="${esc(sid)}">
+      <span class="po-main"><span><span class="po-name">${esc(sourceName(sid))}</span><span class="po-sub">${esc(sub)}</span></span></span>
+      ${resolvedSrc === sid ? '<span class="po-tag">正在播放</span>' : ''}
+      <span class="po-check"></span>
+    </button>`);
+  });
+  const qualityItems = [
+    { q: 'low', name: '标准 128k', sub: '省流量 / 最稳' },
+    { q: 'standard', name: '高品质 320k', sub: '优先 320k' },
+    { q: 'high', name: '无损 FLAC', sub: '音源支持时' }
+  ];
+  body.innerHTML = `<div class="play-setup-section">
+    <div class="play-setup-head"><h4>用什么音源播放</h4><small>${pref === 'auto' ? '当前：自动选择' : '当前优先：' + esc(sourceName(pref))}</small></div>
+    <div class="play-opt-list">${sourceRows.join('')}</div>
+    <p class="play-setup-note">${t ? (offers.length > 1 ? '这里列出当前歌曲可用的音源；选定后，其他有该音源的歌也会优先用它，没有该音源时会自动回退到其他可用音源。' : '当前歌曲只有这一个可用音源；选定后其他有该音源的歌也会优先用它。') : '先播放一首歌，再回到这里选择音源。'}</p>
+  </div>
+  <div class="play-setup-section">
+    <div class="play-setup-head"><h4>播放音质</h4><small>切换后立即用新音质重载当前歌曲</small></div>
+    <div class="play-quality-grid">${qualityItems.map(it => `<button class="play-quality-btn${curQ === it.q ? ' active' : ''}" type="button" data-play-quality="${it.q}"><span>${it.name}</span><small>${it.sub}</small></button>`).join('')}</div>
+    <p class="play-setup-note">实际音质由音源支持情况决定；音源没有请求的音质时会自动降到可用音质，并在播放页显示实际音质。</p>
+  </div>`;
+}
+function openPlaySetupModal() {
+  renderPlaySetupModal();
+  openModal('modalPlaySetup');
+}
+function applyPlaySourceChoice(val) {
+  val = val && val !== 'auto' ? val : 'auto';
+  state.settings.playSource = val;
+  saveSettings();
+  state.resolved.clear();
+  if (state.current) {
+    toast(val === 'auto' ? '播放音源：自动选择，正在重新加载当前歌曲' : ('播放音源已设为「' + sourceName(val) + '」，正在重新加载当前歌曲'), 3000);
+    try { playTrack(state.current, state.queue, state.queueIndex, { force: true, restart: true, heart: state.playingHeart, forceResolve: true }); } catch (e) {}
+  } else toast(val === 'auto' ? '播放音源：自动选择' : ('播放音源已设为「' + sourceName(val) + '」'), 2400);
+  if (state.current) syncNowPlayingMeta();
+  renderPlaySetupModal();
+  if (state.view === 'mine' && state.mineTab === 'storage') renderMineStorage($('#mineContent'));
+}
+function applyPlayQualityChoice(q) {
+  q = normalizeQualitySetting(q);
+  state.settings.quality = q;
+  saveSettings();
+  state.resolved.clear();
+  const sel = $('#qualityPlay'); if (sel) sel.value = q;
+  if (state.current) {
+    toast('播放音质已设为「' + qualityLabel(q) + '」，正在用新音质重载当前歌曲', 3200);
+    try { playTrack(state.current, state.queue, state.queueIndex, { force: true, restart: true, heart: state.playingHeart, forceResolve: true }); } catch (e) {}
+  } else toast('播放音质已设为「' + qualityLabel(q) + '」', 2400);
+  if (state.current) syncNowPlayingMeta();
+  renderPlaySetupModal();
+  if (state.view === 'mine' && state.mineTab === 'storage') renderMineStorage($('#mineContent'));
+}
+
 /* ---------- 弹层 ---------- */
 function openModal(id) {
   const el = document.getElementById(id); if (!el) return;
@@ -4669,7 +4888,14 @@ async function fetchBlobStrict(url, headers, track) {
 function trackDownloadOffers(track) {
   let offers = (track.offers && track.offers.length ? track.offers.slice() : [offerOfItem(track)]);
   const dlOrder = { qq: 0, kg: 1, audius: 2, kw: 3 };
-  offers.sort((a, b) => (dlOrder[a.source] == null ? 4 : dlOrder[a.source]) - (dlOrder[b.source] == null ? 4 : dlOrder[b.source]));
+  const pref = (state.settings && state.settings.playSource && state.settings.playSource !== 'auto') ? state.settings.playSource : '';
+  offers.sort((a, b) => {
+    if (pref) {
+      const pa = a.source === pref ? 0 : 1, pb = b.source === pref ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+    }
+    return (dlOrder[a.source] == null ? 4 : dlOrder[a.source]) - (dlOrder[b.source] == null ? 4 : dlOrder[b.source]);
+  });
   return offers;
 }
 async function resolveAndFetchForDownload(track) {
@@ -5938,6 +6164,10 @@ function bindEvents() {
     if (openApp) { openAppearanceModal(); return; }
     const openDisc = e.target.closest ? e.target.closest('[data-open-disclaimer]') : null;
     if (openDisc) { openModal('modalDisclaimer'); return; }
+    const playSrcOpt = e.target.closest ? e.target.closest('[data-play-source]') : null;
+    if (playSrcOpt) { applyPlaySourceChoice(playSrcOpt.getAttribute('data-play-source')); return; }
+    const playQualOpt = e.target.closest ? e.target.closest('[data-play-quality]') : null;
+    if (playQualOpt) { applyPlayQualityChoice(playQualOpt.getAttribute('data-play-quality')); return; }
     const wpTile = e.target.closest ? e.target.closest('[data-wallpaper-id]') : null;
     if (wpTile) {
       const id = wpTile.getAttribute('data-wallpaper-id');
@@ -6108,14 +6338,7 @@ function bindEvents() {
       state.settings.importMatchMode = el.value === 'selected' ? 'selected' : 'all';
       saveSettings();
     } else if (el.id === 'qualityPlay') {
-      state.settings.quality = normalizeQualitySetting(el.value);
-      saveSettings(); state.resolved.clear();
-      if (state.current) {
-        toast('播放音质已设为「' + qualityLabel(state.settings.quality) + '」，正在用新音质重载当前歌曲', 3000);
-        try { playTrack(state.current, state.queue, state.queueIndex, { force: true, restart: true, heart: state.playingHeart }); } catch (e) {}
-      } else {
-        toast('播放音质已设为「' + qualityLabel(state.settings.quality) + '」，之后点歌生效', 3000);
-      }
+      applyPlayQualityChoice(el.value);
     } else if (el.id === 'qualityDownload') {
       state.settings.downloadQuality = normalizeQualitySetting(el.value);
       saveSettings();
@@ -6188,6 +6411,8 @@ function bindEvents() {
   const npMode = $('#npMode'); if (npMode) npMode.addEventListener('click', cycleLoopMode);
   const npLike = $('#npLike'); if (npLike) npLike.addEventListener('click', () => { if (state.current) toggleLike(state.current); else toast('先播放一首歌'); });
   const npDownload = $('#npDownload'); if (npDownload) npDownload.addEventListener('click', () => { if (state.current) downloadTrack(state.current); else toast('先播放一首歌'); });
+  const npSourceBtn = $('#npSourceBtn'); if (npSourceBtn) npSourceBtn.addEventListener('click', openPlaySetupModal);
+  const npQuality = $('#npQuality'); if (npQuality) npQuality.addEventListener('click', openPlaySetupModal);
   const npLyricBtn = $('#npLyricBtn');
   if (npLyricBtn) npLyricBtn.addEventListener('click', () => {
     const np = $('#np'); if (!np) return;
@@ -6230,6 +6455,9 @@ function bindEvents() {
       if (state.current && state.playing && audio.paused) { /* 系统可能暂停了；保留用户手动恢复，不自动打扰 */ }
     }
   });
+  // 退出自动清理临时缓存（下次启动还会兜底清一次）
+  window.addEventListener('pagehide', flushTempCacheOnExit);
+  window.addEventListener('beforeunload', flushTempCacheOnExit);
 }
 
 function updateNetUI() {
@@ -6455,6 +6683,7 @@ async function boot() {
   bindEvents();
   setGreetingAndShell();
   await initData();
+  await autoClearTempCacheOnBoot();
   const init = initialViewFromHash();
   if (init.view === 'mine' && init.tab) state.mineTab = init.tab;
   switchView(init.view, { tab: init.tab });
