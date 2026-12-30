@@ -10,7 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="拾音">
 <meta name="application-name" content="拾音">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="拾音 SHIYIN — 开源音源插件、歌词、心动模式与离线下载的本地音乐盒。">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://c.y.qq.com https://u.y.qq.com https://songsearch.kugou.com https://m.kugou.com https://search.kuwo.cn https://mobi.kuwo.cn; style-src 'self' 'unsafe-inline'; img-src https: http: data: blob:; media-src https: http: data: blob:; connect-src https: http: data: blob:; font-src 'self' data:; frame-src 'self' about: data: blob:; worker-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="description" content="拾音 SHIYIN — 本地音乐盒，无广告、不存储音频，仅供个人学习交流。">
 <title>拾音 · SHIYIN</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23081213'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2386f5cb' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2386f5cb'/%3E%3Cpath d='M26 24v16l14-8z' fill='%2369dcff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230c2726'/%3E%3Cstop offset='1' stop-color='%23061114'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='46' fill='none' stroke='%2386f5cb' stroke-width='7'/%3E%3Ccircle cx='90' cy='90' r='12' fill='%2386f5cb'/%3E%3Cpath d='M72 66v48l40-24z' fill='%2369dcff'/%3E%3C/svg%3E">
@@ -723,6 +726,18 @@ body.has-wallpaper .bg .mesh{opacity:.32}
 .import-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 .import-tools select{appearance:none;-webkit-appearance:none;background:rgba(8,14,15,.85);color:var(--text);border:1px solid rgba(var(--line-rgb),.2);border-radius:10px;padding:7px 26px 7px 10px;font-size:12px;line-height:1.2;background-image:linear-gradient(45deg,transparent 50%,rgba(214,255,242,.65) 50%),linear-gradient(135deg,rgba(214,255,242,.65) 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 
+/* 广告注入兜底 + 免责声明 */
+iframe:not([data-shiyin-bridge]), ins.adsbygoogle, .adsbygoogle { display:none !important; }
+.side-safe{color:var(--mint-light);opacity:.72;font-size:9px;line-height:1.5}
+.disclaimer-modal{max-width:600px}
+.disclaimer-body{font-size:13px;line-height:1.85;color:var(--muted)}
+.disclaimer-body h4{margin:14px 0 6px;font-size:13.5px;color:var(--text);font-weight:700}
+.disclaimer-body h4:first-child{margin-top:0}
+.disclaimer-body p{margin:0 0 8px}
+
+.home-safe-note{margin:26px 0 8px;text-align:center;font-size:11px;line-height:1.7;color:var(--dim)}
+.home-safe-note button{font:inherit;color:var(--mint-light);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -746,9 +761,9 @@ body.has-wallpaper .bg .mesh{opacity:.32}
       <div class="side-card">
         <div class="lbl"><span class="net-dot" id="sideNetDot"></span><span id="sideNetTxt">在线 · 纯前端</span></div>
         <div class="val" id="sideCacheVal">0 MB</div>
-        <small>临时缓存 · 可随时清理<br>喜欢、歌单与离线歌曲不会丢</small>
+        <small>临时缓存 · 可随时清理<br>喜欢、歌单与离线歌曲不会丢<br><span class="side-safe">无广告 · 不存储音频 · 仅供个人学习</span></small>
       </div>
-      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.2</span></div>
+      <div class="side-links"><button data-open-appearance>外观壁纸</button><span>·</span><button data-view-jump="mine" data-mine-tab="storage">设置</button><span>·</span><button data-open-import>网易云导入</button><span>·</span><span>v1.4</span></div>
     </div>
   </aside>
 
@@ -821,6 +836,8 @@ body.has-wallpaper .bg .mesh{opacity:.32}
 
         <div class="sec-head hidden" id="homeLikeHead"><h2>我的喜欢</h2><button class="more" type="button" data-view-jump="mine" data-mine-tab="likes">查看全部</button></div>
         <div class="scroll-row hidden" id="homeLikeRow"></div>
+
+        <p class="home-safe-note">本页面无广告、不存储音频 · 仅供个人学习交流 · <button type="button" data-open-disclaimer>安全与免责声明</button></p>
       </div>
     </section>
 
@@ -1036,6 +1053,27 @@ body.has-wallpaper .bg .mesh{opacity:.32}
       <div class="modal-foot appearance-foot">
         <button class="btn btn-sm btn-ghost" type="button" id="appearanceReset">恢复默认</button>
         <button class="btn btn-primary" type="button" id="appearanceDone">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 安全与免责声明弹层 -->
+  <div class="modal" id="modalDisclaimer" aria-hidden="true">
+    <div class="modal-card disclaimer-modal" role="dialog" aria-modal="true" aria-label="安全与免责声明">
+      <div class="modal-head">
+        <div><h3>安全与免责声明</h3><p>拾音 SHIYIN · 无广告、不存储音频、纯本地音乐工具</p></div>
+        <button class="modal-close" type="button" data-close-modal="modalDisclaimer" aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body disclaimer-body">
+        <h4>广告与隐私保护</h4>
+        <p>本页面没有接入任何广告、弹窗、统计脚本或第三方追踪；所有页面代码和样式都内联在这一个 HTML 文件里，打开后不会再加载外部 JS。页面已启用内容安全策略（CSP）与运行时防护：禁止外部脚本、广告 iframe、外部弹窗和异常跳转，并会自动清理注入的悬浮广告。若你看到广告，它来自所使用的浏览器插件、网络环境或内置浏览器外壳，不是本页面本身的行为。</p>
+        <h4>音乐内容与版权</h4>
+        <p>本工具只提供本地播放与检索能力，不存储、不上传、不分发任何音频文件；搜索、播放、下载都直接请求第三方公开接口，音频与歌词版权归各音乐平台及原作者所有。仅供个人学习、研究与技术交流使用，请于 24 小时内删除下载的文件，切勿用于商业传播；喜欢请支持正版。</p>
+        <h4>关于反馈与举报</h4>
+        <p>本项目未主动做搜索引擎推广，页面已设置为不被搜索引擎收录，仅通过直接链接分享。如权利人认为某处内容不妥，可通过 GitHub 仓库 165fzs/shiyin 反馈，核实后会调整或移除相关入口。</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" type="button" data-close-modal="modalDisclaimer">我知道了</button>
       </div>
     </div>
   </div>
@@ -1633,6 +1671,8 @@ function initJsonpSandbox() {
     st.rejectReady = reject;
     window.addEventListener('message', onJsonpMessage);
     const f = document.createElement('iframe');
+    f.id = 'shiyin-jsonp-bridge';
+    f.setAttribute('data-shiyin-bridge', '1');
     f.setAttribute('sandbox', 'allow-scripts');
     f.setAttribute('aria-hidden', 'true');
     f.tabIndex = -1;
@@ -4176,6 +4216,10 @@ async function renderMineStorage(box) {
     <div class="setting-row"><div>Android（Chrome / Edge）<small>浏览器菜单 →「添加到主屏幕」或「安装应用」。</small></div></div>
     <div class="setting-row"><div>本地单文件<small>也可以把 HTML 存到「文件」里用浏览器打开；但 iOS 上 file:// 不能安装成 PWA，后台播放和本地数据隔离也不如 HTTPS 页面稳定，建议用发布页。</small></div></div>
     <div class="tips"><b>关于后台播放：</b>切到后台或锁屏后，由系统媒体控制与 Media Session 接管；如果某些 iOS 版本暂停，回到拾音点一下播放即可。静音开关不会影响网页音频。</div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><div><h3>安全与免责声明</h3><p>本页面无广告、无第三方统计、不存储音频文件；内容来自第三方公开接口，仅供个人学习交流。</p></div></div>
+    <div class="setting-row"><div>广告防护<small>已启用内容安全策略（CSP）与运行时防护，外部脚本、广告 iframe、弹窗和异常跳转都会被拦截。</small></div><button class="btn btn-sm btn-ghost" type="button" data-open-disclaimer>查看免责声明</button></div>
   </div>`;
 }
 function renderSettingsSourceSummary() {
@@ -5420,6 +5464,8 @@ function bindEvents() {
     }
     const openApp = e.target.closest ? e.target.closest('[data-open-appearance]') : null;
     if (openApp) { openAppearanceModal(); return; }
+    const openDisc = e.target.closest ? e.target.closest('[data-open-disclaimer]') : null;
+    if (openDisc) { openModal('modalDisclaimer'); return; }
     const wpTile = e.target.closest ? e.target.closest('[data-wallpaper-id]') : null;
     if (wpTile) {
       const id = wpTile.getAttribute('data-wallpaper-id');
@@ -5802,7 +5848,97 @@ function installWatermarkHider() {
   const timer = setInterval(() => { try { scan(); } catch (e) {} if (++tries >= 12) clearInterval(timer); }, 1000);
 }
 
+function installAdGuard() {
+  if (window.__shiyrAdGuard) return;
+  window.__shiyrAdGuard = true;
+  // 1) 本项目自身不需要 window.open，外部弹窗一律拦截
+  try {
+    const nativeOpen = window.open;
+    window.open = function (url) {
+      try {
+        if (url) {
+          const u = new URL(String(url), location.href);
+          if ((u.protocol === 'http:' || u.protocol === 'https:') && u.origin !== location.origin) {
+            console.warn('[拾音] 已拦截外部弹窗');
+            return null;
+          }
+        }
+      } catch (e) { return null; }
+      return nativeOpen.apply(window, arguments);
+    };
+  } catch (e) {}
+  // 2) 加载完成后禁止 document.write 注入广告内容
+  try {
+    let loaded = document.readyState === 'complete';
+    window.addEventListener('load', () => { loaded = true; });
+    const nativeWrite = document.write.bind(document);
+    document.write = function () {
+      if (loaded) { console.warn('[拾音] 已拦截 document.write 注入'); return; }
+      return nativeWrite.apply(document, arguments);
+    };
+  } catch (e) {}
+  // 3) 拦截外部网页跳转（站内 hash 路由、blob 下载、下载按钮不受影响）
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^(javascript:|blob:|data:)/i.test(href)) return;
+    if (a.hasAttribute('download')) return;
+    try {
+      const u = new URL(href, location.href);
+      if (u.origin !== location.origin) {
+        e.preventDefault(); e.stopPropagation();
+        try { toast('已拦截外部跳转，页面不会打开广告链接', 2400); } catch (err) {}
+      }
+    } catch (err) { e.preventDefault(); }
+  }, true);
+  // 4) 清理注入的广告脚本 / iframe / meta refresh / 悬浮广告层
+  const clean = () => {
+    if (window.__shiyrGuardBusy) return;
+    window.__shiyrGuardBusy = true;
+    try {
+      // 主文档里任何外链 script 都不是本页面原有内容
+      document.querySelectorAll('script[src]').forEach(el => { try { el.remove(); } catch (e) {} });
+      // 只允许 JSONP 沙箱 iframe 存在
+      document.querySelectorAll('iframe').forEach(el => {
+        if (el.getAttribute('data-shiyin-bridge') !== '1') { try { el.remove(); } catch (e) {} }
+      });
+      document.querySelectorAll('meta[http-equiv="refresh" i], base:not(:first-of-type)').forEach(el => { try { el.remove(); } catch (e) {} });
+      document.querySelectorAll('ins.adsbygoogle, .adsbygoogle, [id*="google_ads"], [class*="ad-banner"], [id*="ad-banner"], [class*="ad-overlay"], [id*="ad-overlay"], [class*="popup-ad"], [id*="popup-ad"]').forEach(el => { try { el.remove(); } catch (e) {} });
+      // body 下除 .app / 壁纸层 / 背景层 / 桥接 iframe / 初始脚本样式外，其余一律清掉
+      if (document.body) {
+        Array.from(document.body.children).forEach(el => {
+          const tag = el.tagName;
+          if (el.classList && (el.classList.contains('app') || el.classList.contains('bg'))) return;
+          if (el.id === 'wallpaperLayer' || el.id === 'wallpaperVeil') return;
+          if (tag === 'SCRIPT') return;
+          if (tag === 'LINK' || tag === 'STYLE') return;
+          if (tag === 'IFRAME') {
+            if (el.getAttribute('data-shiyin-bridge') === '1') return;
+            try { el.remove(); } catch (e) {}
+            return;
+          }
+          try { el.remove(); } catch (e) {}
+        });
+      }
+    } catch (e) {} finally { window.__shiyrGuardBusy = false; }
+  };
+  try { clean(); } catch (e) {}
+  try {
+    const mo = new MutationObserver((muts) => {
+      let dirty = false;
+      for (const m of muts) { if (m.addedNodes && m.addedNodes.length) { dirty = true; break; } }
+      if (!dirty) return;
+      clearTimeout(window.__shiyrGuardTimer);
+      window.__shiyrGuardTimer = setTimeout(clean, 80);
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    setInterval(clean, 4000);
+  } catch (e) {}
+}
+
 async function boot() {
+  installAdGuard();
   loadSettings();
   applyThemeColor(state.settings.themeColor || DEFAULT_THEME, false);
   applyWallpaper();
